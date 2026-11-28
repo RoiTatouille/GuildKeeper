@@ -16,9 +16,12 @@ import { createGuildService } from './services/guildService.js';
 import { createGuildMasterService } from './services/guildMasterService.js';
 
 export const playerService = createPlayerService(playerRepository);
-export const characterService = createCharacterService(characterRepository);
-export const availabilityService = createAvailabilityService(availabilityRepository);
 export const guildService = createGuildService(guildRepository);
+export const characterService = createCharacterService(
+    characterRepository,
+    guildService
+);
+export const availabilityService = createAvailabilityService(availabilityRepository);
 export const questService = createQuestService(
     questRepository,
     guildRepository,

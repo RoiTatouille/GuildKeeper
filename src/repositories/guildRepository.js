@@ -7,10 +7,20 @@ export function findByDiscordId(discordGuildId) {
             discord_guild_id AS discordGuildId,
             active_quests_channel_id AS activeQuestsChannelId,
             general_channel_id AS generalChannelId,
+            max_level AS maxLevel,
             created_at AS createdAt
         FROM guilds
         WHERE discord_guild_id = ?
     `).get(discordGuildId) ?? null;
+}
+
+export function updateMaxLevel(discordGuildId, maxLevel) {
+    db.prepare(`
+        INSERT INTO guilds (discord_guild_id, max_level)
+        VALUES (?, ?)
+        ON CONFLICT(discord_guild_id)
+        DO UPDATE SET max_level = excluded.max_level
+    `).run(discordGuildId, maxLevel);
 }
 
 export function updateActiveQuestsChannel(discordGuildId, channelId) {
@@ -29,4 +39,12 @@ export function updateGeneralChannel(discordGuildId, channelId) {
         ON CONFLICT(discord_guild_id)
         DO UPDATE SET general_channel_id = excluded.general_channel_id
     `).run(discordGuildId, channelId);
+}
+
+export function getMaxLevel() {
+    return db.prepare(`
+        SELECT max_level AS maxLevel
+        FROM guilds
+        LIMIT 1
+    `).get()?.maxLevel ?? 20;
 }
