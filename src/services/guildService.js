@@ -31,9 +31,27 @@ export function createGuildService(guildRepository) {
         return true;
     }
 
+    function setMaxLevel(discordGuildId, maxLevel) {
+        validateDiscordId(discordGuildId);
+
+        if (!Number.isInteger(maxLevel) || maxLevel < 1) {
+            throw new Error('Le niveau maximum doit être supérieur ou égal à 1');
+        }
+
+        guildRepository.updateMaxLevel(discordGuildId, maxLevel);
+
+        return true;
+    }
+
+    function getMaxLevel() {
+        return guildRepository.getMaxLevel() ?? 20;
+    }
+
     return {
         setActiveQuestsChannel,
         setGeneralChannel,
+        setMaxLevel,
+        getMaxLevel,
         getGuild
     };
 }

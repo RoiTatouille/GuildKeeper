@@ -1,0 +1,3 @@
+ALTER TABLE guilds
+ADD COLUMN max_level INTEGER NOT NULL DEFAULT 20
+CHECK (max_level >= 1);

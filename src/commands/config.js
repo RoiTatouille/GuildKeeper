@@ -29,6 +29,18 @@ export default {
                         .setRequired(true)
                         .addChannelTypes(ChannelType.GuildText)
                 )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('max_level')
+                .setDescription('Définir le niveau max des perso')
+                .addIntegerOption(option =>
+                    option
+                        .setName('level')
+                        .setDescription('Niveau maximum')
+                        .setRequired(true)
+                        .setMinValue(1)
+                )
         ),
 
     async execute(interaction) {
@@ -36,6 +48,7 @@ export default {
 
         const subcommand = interaction.options.getSubcommand();
         const channel = interaction.options.getChannel('channel');
+        const maxLevel = interaction.options.getInteger('level');
 
         try {
             switch (subcommand) {
@@ -68,6 +81,18 @@ export default {
                         content: `Salon des annonces configuré : ${channel}`
                     });
                     break;
+
+                case 'max_level':
+                    guildService.setMaxLevel(
+                        interaction.guildId,
+                        maxLevel
+                    );
+
+                    await interaction.reply({
+                        content: `Niveau maximum configuré : **${maxLevel}**`
+                    });
+                    break;
+
             }
         } catch (error) {
             await interaction.reply({

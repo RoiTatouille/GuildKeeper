@@ -1,4 +1,4 @@
-export function createCharacterService(characterRepository) {
+export function createCharacterService(characterRepository, guildService) {
     /**
      * Adds a character to a player.
      */
@@ -12,7 +12,7 @@ export function createCharacterService(characterRepository) {
         validatePlayerId(playerId);
 
         const characterName = validateCharacterName(name);
-        validateCharacterLevel(level);
+        validateCharacterLevel(level, guildService.getMaxLevel());
 
         const validatedClass = validateCharacterText(characterClass);
         const validatedRank = validateCharacterText(rank);
@@ -64,7 +64,9 @@ export function createCharacterService(characterRepository) {
             ? currentCharacter.rank
             : validateCharacterText(updates.rank);
 
-        validateCharacterLevel(level);
+        if (updates.level !== undefined) {
+            validateCharacterLevel(level, guildService.getMaxLevel());
+        }
 
         return characterRepository.update(
             playerId,
@@ -144,10 +146,10 @@ function validateCharacterName(name) {
     return trimmedName;
 }
 
-function validateCharacterLevel(level) {
-    if (!Number.isInteger(level) || level < 1) {
+function validateCharacterLevel(level, maxLevel) {
+    if (!Number.isInteger(level) || level < 1 || level > maxLevel) {
         throw new Error(
-            'Character level must be an integer greater than or equal to 1'
+            `Character level must be an integer between 1 and ${maxLevel}`
         );
     }
 }
