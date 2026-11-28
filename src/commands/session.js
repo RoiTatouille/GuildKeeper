@@ -2,6 +2,27 @@ import { SlashCommandBuilder } from 'discord.js';
 import { sessionService } from '../container.js';
 import { requireGuildMaster } from '../utils/requireGuildMaster.js';
 
+function parseParticipantIds(input) {
+    const mentions = [...input.matchAll(/<@!?(\d+)>/g)];
+    const remainingInput = input.replace(/<@!?\d+>/g, '').trim();
+
+    if (mentions.length === 0 || remainingInput.length > 0) {
+        return {
+            error: 'Indique les participants avec mention'
+        };
+    }
+
+    const participantIds = mentions.map(mention => mention[1]);
+
+    if (new Set(participantIds).size !== participantIds.length) {
+        return {
+            error: 'Un participant est en double'
+        };
+    }
+
+    return { participantIds };
+}
+
 export default {
     data: new SlashCommandBuilder()
         .setName('session')
@@ -51,6 +72,25 @@ export default {
         )
         .addSubcommand(subcommand =>
             subcommand
+                .setName('edit')
+                .setDescription(`Modifier les participants d'une session réservée`)
+                .addIntegerOption(option =>
+                    option
+                        .setName('session')
+                        .setDescription('ID de la session')
+                        .setRequired(true)
+                        .setMinValue(1)
+                )
+                .addStringOption(option =>
+                    option
+                        .setName('participants')
+                        .setDescription('Liste des participants')
+                        .setRequired(true)
+                        .setMaxLength(1000)
+                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
                 .setName('complete')
                 .setDescription('Terminer une session et attribuer les XP')
                 .addIntegerOption(option =>
@@ -72,7 +112,7 @@ export default {
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
 
-        if (['complete'].includes(subcommand)) {
+        if (['edit', 'complete'].includes(subcommand)) {
             if (!await requireGuildMaster(interaction)) return;
         }
 
@@ -82,21 +122,11 @@ export default {
                 const slotId = interaction.options.getInteger('slot');
                 const participantsInput = interaction.options.getString('participants');
 
-                const mentions = [...participantsInput.matchAll(/<@!?(\d+)>/g)];
-                const remainingInput = participantsInput.replace(/<@!?\d+>/g, '').trim();
+                const { participantIds, error } = parseParticipantIds(participantsInput);
 
-                if (mentions.length === 0 || remainingInput.length > 0) {
+                if (error) {
                     return interaction.reply({
-                        content: 'Indique les participants uniquement avec leurs mentions Discord',
-                        ephemeral: true
-                    });
-                }
-
-                const participantIds = mentions.map(mention => mention[1]);
-
-                if (new Set(participantIds).size !== participantIds.length) {
-                    return interaction.reply({
-                        content: `Un participant ne peut être ajouté qu'une fois`,
+                        content: error,
                         ephemeral: true
                     });
                 }
@@ -213,6 +243,49 @@ export default {
 
                     await interaction.reply({
                         content: message
+                    });
+                } catch (error) {
+                    await interaction.reply({
+                        content: error.message,
+                        ephemeral: true
+                    });
+                }
+
+                break;
+            }
+            case 'edit': {
+                const sessionId = interaction.options.getInteger('session');
+                const participantsInput = interaction.options.getString('participants');
+
+                const { participantIds, error } = parseParticipantIds(participantsInput);
+
+                if (error) {
+                    return interaction.reply({
+                        content: error,
+                        ephemeral: true
+                    });
+                }
+
+                try {
+                    const result = await sessionService.editSession(
+                        interaction.guildId,
+                        sessionId,
+                        participantIds
+                    );
+
+                    const participantNames = await Promise.all(
+                        participantIds.map(async id => {
+                            try {
+                                const member = await interaction.guild.members.fetch(id);
+                                return member.displayName;
+                            } catch {
+                                return 'Membre introuvable';
+                            }
+                        })
+                    );
+
+                    await interaction.reply({
+                        content: `Les aventuriers de cette quête #${result.id} sont désormais : ${participantNames.join(', ')}`
                     });
                 } catch (error) {
                     await interaction.reply({
