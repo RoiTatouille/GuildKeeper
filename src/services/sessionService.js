@@ -282,6 +282,58 @@ export function createSessionService(sessionRepository, questPublisher, guildSer
         }
     }
 
+    function editSession(discordGuildId, sessionId, participantIds) {
+        validateDiscordId(discordGuildId);
+        validateId(sessionId, 'Identifiant de session');
+
+        if (!Array.isArray(participantIds) || participantIds.length === 0) {
+            throw new Error('Aucun participant');
+        }
+
+        for (const participantId of participantIds) {
+            validateDiscordId(participantId);
+        }
+
+        if (new Set(participantIds).size !== participantIds.length) {
+            throw new Error("Un participant ne peut être indiqué qu'une fois");
+        }
+
+        const participants = sessionRepository.findPlayersByDiscordUserIds(
+            discordGuildId,
+            participantIds
+        );
+
+        const players = new Map();
+
+        for (const participant of participants) {
+            players.set(participant.playerId, participant.discordUserId);
+        }
+
+        if (players.size !== participantIds.length) {
+            const registeredIds = new Set(players.values());
+
+            const unregisteredIds = participantIds.filter(
+                id => !registeredIds.has(id)
+            );
+
+            throw new Error(
+                `Les joueurs suivants ne sont pas enregistrés : ${unregisteredIds.map(id => `<@${id}>`).join(', ')}`
+            );
+        }
+
+        const result = sessionRepository.editSessionParticipants(
+            discordGuildId,
+            sessionId,
+            [...players.keys()]
+        );
+
+        if (!result) {
+            throw new Error("Cette session n'existe pas ou n'est plus réservée");
+        }
+
+        return result;
+    }
+
     function listScheduledSessions(discordGuildId) {
         validateDiscordId(discordGuildId);
 
@@ -421,6 +473,7 @@ export function createSessionService(sessionRepository, questPublisher, guildSer
 
     return {
         proposeSession,
+        editSession,
         listScheduledSessions,
         cancelSession,
         completeSession

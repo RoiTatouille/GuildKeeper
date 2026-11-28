@@ -427,3 +427,109 @@ export function createReservation(
         playerIds
     );
 }
+
+const editSessionParticipantsTransaction = db.transaction((
+    discordGuildId,
+    sessionId,
+    playerIds
+) => {
+    const session = db.prepare(`
+        SELECT
+            sessions.id,
+            sessions.guild_id AS guildId,
+            sessions.active_quest_id AS questId
+        FROM sessions
+        INNER JOIN guilds ON guilds.id = sessions.guild_id
+        WHERE guilds.discord_guild_id = ?
+          AND sessions.id = ?
+          AND sessions.status = 'SCHEDULED'
+    `).get(discordGuildId, sessionId);
+
+    if (!session) {
+        return null;
+    }
+
+    const currentPlayers = db.prepare(`
+        SELECT player_id AS playerId
+        FROM session_players
+        WHERE guild_id = ?
+          AND session_id = ?
+    `).all(session.guildId, session.id);
+
+    const requestedPlayerIds = new Set(playerIds);
+
+    const deleteSessionPlayer = db.prepare(`
+        DELETE FROM session_players
+        WHERE guild_id = ?
+          AND session_id = ?
+          AND player_id = ?
+    `);
+
+    const deleteQuestParticipant = db.prepare(`
+        DELETE FROM quest_participants
+        WHERE guild_id = ?
+          AND active_quest_id = ?
+          AND player_id = ?
+    `);
+
+    for (const player of currentPlayers) {
+        if (!requestedPlayerIds.has(player.playerId)) {
+            deleteSessionPlayer.run(
+                session.guildId,
+                session.id,
+                player.playerId
+            );
+
+            deleteQuestParticipant.run(
+                session.guildId,
+                session.questId,
+                player.playerId
+            );
+        }
+    }
+
+    const insertSessionPlayer = db.prepare(`
+        INSERT OR IGNORE INTO session_players (
+            guild_id,
+            session_id,
+            player_id
+        )
+        VALUES (?, ?, ?)
+    `);
+
+    const insertQuestParticipant = db.prepare(`
+        INSERT OR IGNORE INTO quest_participants (
+            guild_id,
+            active_quest_id,
+            player_id
+        )
+        VALUES (?, ?, ?)
+    `);
+
+    for (const playerId of playerIds) {
+        insertSessionPlayer.run(
+            session.guildId,
+            session.id,
+            playerId
+        );
+
+        insertQuestParticipant.run(
+            session.guildId,
+            session.questId,
+            playerId
+        );
+    }
+
+    return {
+        id: session.id,
+        playerCount: playerIds.length
+    };
+});
+
+export function editSessionParticipants(discordGuildId, sessionId, playerIds) {
+    return editSessionParticipantsTransaction(
+        discordGuildId,
+        sessionId,
+        playerIds
+    );
+}
