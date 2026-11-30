@@ -1,4 +1,8 @@
-export function createPassiveQuestService(passiveQuestRepository) {
+export function createPassiveQuestService(
+    passiveQuestRepository,
+    guildRepository,
+    questPublisher
+) {
     function validateTitle(title) {
         if (typeof title !== 'string' || !title.trim()) {
             throw new Error('Le titre est obligatoire');
@@ -40,7 +44,7 @@ export function createPassiveQuestService(passiveQuestRepository) {
         }
     }
 
-    function create(
+    async function create(
         discordGuildId,
         title,
         description,
@@ -54,9 +58,17 @@ export function createPassiveQuestService(passiveQuestRepository) {
         validateTitle(title);
         validateDescription(description);
         validateType(type, targetQuantity);
+
+        xpReward ??= 0;
         validateXpReward(xpReward);
 
-        return passiveQuestRepository.create(
+        const guild = guildRepository.findByDiscordId(discordGuildId);
+
+        if (!guild?.passiveQuestsChannelId) {
+            throw new Error(`Le forum des quêtes passives n'est pas configuré`);
+        }
+
+        const quest = passiveQuestRepository.create(
             discordGuildId,
             title.trim(),
             description.trim(),
@@ -65,6 +77,34 @@ export function createPassiveQuestService(passiveQuestRepository) {
             xpReward,
             createdByDiscordId
         );
+
+        let threadId;
+
+        try {
+            threadId = await questPublisher.publishPassiveQuest(
+                discordGuildId,
+                guild.passiveQuestsChannelId,
+                quest
+            );
+        } catch (error) {
+            passiveQuestRepository.deleteById(discordGuildId, quest.id);
+            throw error;
+        }
+
+        const saved = passiveQuestRepository.setDiscordThreadId(
+            discordGuildId,
+            quest.id,
+            threadId
+        );
+
+        if (!saved) {
+            throw new Error(`Impossible d'enregistrer le post Discord de la quête`);
+        }
+
+        return {
+            ...quest,
+            discordThreadId: threadId
+        };
     }
 
     function findById(discordGuildId, questId) {
@@ -89,7 +129,7 @@ export function createPassiveQuestService(passiveQuestRepository) {
         return passiveQuestRepository.findAllOpenByGuild(discordGuildId);
     }
 
-    function update(
+    async function update(
         discordGuildId,
         questId,
         title,
@@ -116,7 +156,7 @@ export function createPassiveQuestService(passiveQuestRepository) {
         }
 
         if (quest.status !== 'OPEN') {
-            throw new Error('Cette quête passive n’est plus modifiable');
+            throw new Error(`Cette quête passive n'est plus modifiable`);
         }
 
         if (
@@ -126,7 +166,7 @@ export function createPassiveQuestService(passiveQuestRepository) {
             throw new Error('La quantité finale ne peut pas être inférieure à la progression actuelle');
         }
 
-        return passiveQuestRepository.update(
+        const updatedQuest = passiveQuestRepository.update(
             discordGuildId,
             questId,
             title.trim(),
@@ -135,6 +175,20 @@ export function createPassiveQuestService(passiveQuestRepository) {
             targetQuantity,
             xpReward
         );
+
+        if (!updatedQuest) {
+            throw new Error('Impossible de mettre à jour la quête passive');
+        }
+
+        const guild = guildRepository.findByDiscordId(discordGuildId);
+
+        await questPublisher.updatePassiveQuestPost(
+            discordGuildId,
+            guild.passiveQuestsChannelId,
+            updatedQuest
+        );
+
+        return updatedQuest;
     }
 
     function addProgress(discordGuildId, questId, quantity) {
@@ -163,6 +217,56 @@ export function createPassiveQuestService(passiveQuestRepository) {
             questId,
             quantity
         );
+    }
+
+    async function setProgress(discordGuildId, questId, quantity) {
+        validateDiscordId(discordGuildId);
+
+        if (!Number.isInteger(questId) || questId < 1) {
+            throw new Error('Identifiant de quête invalide');
+        }
+
+        if (!Number.isInteger(quantity) || quantity < 0) {
+            throw new Error('La progression doit être un entier positif ou nul');
+        }
+
+        const quest = passiveQuestRepository.findById(discordGuildId, questId);
+
+        if (!quest) {
+            throw new Error('Cette quête passive est introuvable');
+        }
+
+        if (quest.status !== 'OPEN') {
+            throw new Error('Cette quête passive est déjà terminée');
+        }
+
+        if (quest.type !== 'OBJECTIVE') {
+            throw new Error('La progression ne peut être modifiée que pour une quête de type Objectif');
+        }
+
+        if (quantity > quest.targetQuantity) {
+            throw new Error('La progression ne peut pas dépasser la quantité finale');
+        }
+
+        const updatedQuest = passiveQuestRepository.setProgress(
+            discordGuildId,
+            questId,
+            quantity
+        );
+
+        if (!updatedQuest) {
+            throw new Error('Impossible de modifier la progression de cette quête');
+        }
+
+        const guild = guildRepository.findByDiscordId(discordGuildId);
+
+        await questPublisher.updatePassiveQuestPost(
+            discordGuildId,
+            guild.passiveQuestsChannelId,
+            updatedQuest
+        );
+
+        return updatedQuest;
     }
 
     function close(discordGuildId, questId) {
@@ -197,6 +301,7 @@ export function createPassiveQuestService(passiveQuestRepository) {
         findAllOpenByGuild,
         update,
         addProgress,
+        setProgress,
         close,
         setDiscordThreadId
     };

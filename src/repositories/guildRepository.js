@@ -6,6 +6,7 @@ export function findByDiscordId(discordGuildId) {
             id,
             discord_guild_id AS discordGuildId,
             active_quests_channel_id AS activeQuestsChannelId,
+            passive_quests_channel_id AS passiveQuestsChannelId,
             general_channel_id AS generalChannelId,
             max_level AS maxLevel,
             created_at AS createdAt
@@ -38,6 +39,15 @@ export function updateGeneralChannel(discordGuildId, channelId) {
         VALUES (?, ?)
         ON CONFLICT(discord_guild_id)
         DO UPDATE SET general_channel_id = excluded.general_channel_id
+    `).run(discordGuildId, channelId);
+}
+
+export function updatePassiveQuestsChannel(discordGuildId, channelId) {
+    db.prepare(`
+        INSERT INTO guilds (discord_guild_id, passive_quests_channel_id)
+        VALUES (?, ?)
+        ON CONFLICT(discord_guild_id)
+        DO UPDATE SET passive_quests_channel_id = excluded.passive_quests_channel_id
     `).run(discordGuildId, channelId);
 }
 

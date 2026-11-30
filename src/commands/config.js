@@ -20,6 +20,18 @@ export default {
         )
         .addSubcommand(subcommand =>
             subcommand
+                .setName('passive_quest_channel')
+                .setDescription('Définir le forum des quêtes passives')
+                .addChannelOption(option =>
+                    option
+                        .setName('channel')
+                        .setDescription('Salon forum des quêtes passives')
+                        .setRequired(true)
+                        .addChannelTypes(ChannelType.GuildForum)
+                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
                 .setName('general_channel')
                 .setDescription('Définir le salon des annonces')
                 .addChannelOption(option =>
@@ -64,6 +76,21 @@ export default {
 
                     await interaction.reply({
                         content: `Salon des quêtes configuré : ${channel}`
+                    });
+                    break;
+
+                case 'passive_quest_channel':
+                    if (channel.type !== ChannelType.GuildForum) {
+                        throw new Error('Le salon doit être un forum');
+                    }
+
+                    guildService.setPassiveQuestsChannel(
+                        interaction.guildId,
+                        channel.id
+                    );
+
+                    await interaction.reply({
+                        content: `Salon des quêtes passives configuré : ${channel}`
                     });
                     break;
 

@@ -214,6 +214,43 @@ export function addProgress(discordGuildId, questId, quantity) {
     return findById(discordGuildId, questId);
 }
 
+export function setProgress(discordGuildId, questId, quantity) {
+    const result = db.prepare(`
+        UPDATE passive_quests
+        SET
+            current_quantity = ?,
+            status = CASE
+                WHEN ? >= target_quantity THEN 'CLOSED'
+                ELSE status
+            END,
+            completed_at = CASE
+                WHEN ? >= target_quantity THEN CURRENT_TIMESTAMP
+                ELSE completed_at
+            END,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND guild_id = (
+              SELECT id
+              FROM guilds
+              WHERE discord_guild_id = ?
+          )
+          AND status = 'OPEN'
+          AND type = 'OBJECTIVE'
+    `).run(
+        quantity,
+        quantity,
+        quantity,
+        questId,
+        discordGuildId
+    );
+
+    if (result.changes === 0) {
+        return null;
+    }
+
+    return findById(discordGuildId, questId);
+}
+
 export function close(discordGuildId, questId) {
     const result = db.prepare(`
         UPDATE passive_quests
@@ -246,6 +283,20 @@ export function setDiscordThreadId(discordGuildId, questId, threadId) {
               WHERE discord_guild_id = ?
           )
     `).run(threadId, questId, discordGuildId);
+
+    return result.changes > 0;
+}
+
+export function deleteById(discordGuildId, questId) {
+    const result = db.prepare(`
+        DELETE FROM passive_quests
+        WHERE id = ?
+          AND guild_id = (
+              SELECT id
+              FROM guilds
+              WHERE discord_guild_id = ?
+          )
+    `).run(questId, discordGuildId);
 
     return result.changes > 0;
 }
