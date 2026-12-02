@@ -110,6 +110,18 @@ export default {
                         .setRequired(true)
                         .setMinValue(0)
                 )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('delete')
+                .setDescription('Supprimer une quête passive')
+                .addIntegerOption(option =>
+                    option
+                        .setName('id')
+                        .setDescription('Identifiant de la quête')
+                        .setRequired(true)
+                        .setMinValue(1)
+                )
         ),
 
     async execute(interaction) {
@@ -118,6 +130,8 @@ export default {
         if (['create', 'edit', 'delete', 'progress'].includes(subcommand)) {
             if (!await requireGuildMaster(interaction)) return;
         }
+
+        await interaction.deferReply();
 
         try {
             if (subcommand === 'create') {
@@ -133,7 +147,7 @@ export default {
                     interaction.user.id
                 );
 
-                await interaction.reply({
+                await interaction.editReply({
                     content: [
                         `**Quête passive créée : ${quest.title}**`,
                         `Identifiant : ${quest.id}`,
@@ -182,7 +196,7 @@ export default {
                     interaction.options.getInteger('xp') ?? currentQuest.xpReward
                 );
 
-                await interaction.reply({
+                await interaction.editReply({
                     content: `**Quête passive modifiée : ${quest.title}** (ID : ${quest.id})`
                 });
 
@@ -195,7 +209,7 @@ export default {
                     interaction.options.getInteger('quantity')
                 );
 
-                await interaction.reply({
+                await interaction.editReply({
                     content: [
                         `**Progression de la quête passive modifiée : ${quest.title}**`,
                         `Progression : ${quest.currentQuantity} / ${quest.targetQuantity}`,
@@ -207,10 +221,17 @@ export default {
 
                 return;
             }
+            if (subcommand === 'delete') {
+                await passiveQuestService.deleteQuest(
+                    interaction.guildId,
+                    interaction.options.getInteger('id')
+                );
+
+                return;
+            }
         } catch (error) {
-            await interaction.reply({
-                content: error.message,
-                ephemeral: true
+           await interaction.editReply({
+                content: error.message
             });
         }
     }

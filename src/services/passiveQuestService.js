@@ -279,6 +279,46 @@ export function createPassiveQuestService(
         return passiveQuestRepository.close(discordGuildId, questId);
     }
 
+    async function deleteQuest(discordGuildId, questId) {
+        validateDiscordId(discordGuildId);
+
+        if (!Number.isInteger(questId) || questId < 1) {
+            throw new Error('Identifiant de quête invalide');
+        }
+
+        const quest = passiveQuestRepository.findById(discordGuildId, questId);
+
+        if (!quest) {
+            throw new Error('Cette quête passive est introuvable');
+        }
+
+        if (!quest.discordThreadId) {
+            throw new Error('Le post Discord de cette quête est introuvable');
+        }
+
+        const guild = guildRepository.findByDiscordId(discordGuildId);
+
+        if (!guild?.passiveQuestsChannelId) {
+            throw new Error(`Le forum des quêtes passives n'est pas configuré`);
+        }
+
+        await questPublisher.deleteQuestPost(
+            guild.passiveQuestsChannelId,
+            quest.discordThreadId
+        );
+
+        const deleted = passiveQuestRepository.deleteById(
+            discordGuildId,
+            questId
+        );
+
+        if (!deleted) {
+            throw new Error('Impossible de supprimer la quête passive de la base de données');
+        }
+
+        return quest;
+    }
+
     function setDiscordThreadId(discordGuildId, questId, threadId) {
         validateDiscordId(discordGuildId);
         validateDiscordId(threadId);
@@ -303,6 +343,7 @@ export function createPassiveQuestService(
         addProgress,
         setProgress,
         close,
+        deleteQuest,
         setDiscordThreadId
     };
 }
