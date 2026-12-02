@@ -34,10 +34,11 @@ export const passiveQuestService = createPassiveQuestService(
     guildRepository,
     questPublisher
 );
+export const guildMasterService = createGuildMasterService(guildMasterRepository);
 export const sessionService = createSessionService(
     sessionRepository,
     questPublisher,
     guildService,
-    passiveQuestService
+    passiveQuestService,
+    guildMasterService
 );
-export const guildMasterService = createGuildMasterService(guildMasterRepository);

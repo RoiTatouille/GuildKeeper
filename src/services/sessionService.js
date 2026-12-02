@@ -4,7 +4,8 @@ export function createSessionService(
     sessionRepository,
     questPublisher,
     guildService,
-    passiveQuestService
+    passiveQuestService,
+    guildMasterService
 ) {
     function validateId(value, name) {
         if (!Number.isSafeInteger(value) || value <= 0) {
@@ -578,13 +579,18 @@ export function createSessionService(
                 warnings.push(`Le post de la quête passive "${passiveResult.title}" n'a pas pu être mis à jour`);
             }
 
+            const guildMasters = passiveResult.completed
+                ? await guildMasterService.getAllGuildMasters()
+                : [];
+
             try {
                 await questPublisher.publishPassiveQuestProgress(
                     discordGuildId,
                     guild.passiveQuestsChannelId,
                     passiveQuest.discordThreadId,
                     updatedQuest,
-                    passiveResult.contributors
+                    passiveResult.contributors,
+                    guildMasters
                 );
             } catch (error) {
                 console.error('Échec de publication de la progression passive :', error);

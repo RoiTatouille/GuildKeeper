@@ -164,7 +164,8 @@ export async function publishPassiveQuestProgress(
     channelId,
     threadId,
     quest,
-    contributors
+    contributors,
+    guildMasters = []
 ) {
     const thread = await fetchQuestThread(
         discordGuildId,
@@ -176,18 +177,34 @@ export async function publishPassiveQuestProgress(
         contributor => `<@${contributor.discordUserId}>`
     );
 
+    const guildMasterIds = guildMasters.map(
+        guildMaster => guildMaster.discordUserId
+    );
+
+    const guildMasterMentions = [...new Set(guildMasterIds)].map(
+        discordUserId => `<@${discordUserId}>`
+    );
+
     const content = [
         `${mentions.join(', ')} ont fait progresser cette quête`,
         quest.type === 'OBJECTIVE'
             ? `Progression : **${quest.currentQuantity} / ${quest.targetQuantity}**`
             : `Contributions : **${quest.currentQuantity}**`,
-        quest.status === 'CLOSED' ? '**Objectif atteint !**' : null
-    ].join('\n\n');
+        quest.status === 'CLOSED' ? '**Objectif atteint !**' : null,
+        guildMasterMentions.length > 0
+            ? `${guildMasterMentions.join(', ')} fin de la quête !`
+            : null
+    ].filter(Boolean).join('\n\n');
 
     await thread.send({
         content,
         allowedMentions: {
-            users: contributors.map(contributor => contributor.discordUserId)
+            users: [
+                ...new Set([
+                    ...contributors.map(contributor => contributor.discordUserId),
+                    ...guildMasterIds
+                ])
+            ]
         }
     });
 }
