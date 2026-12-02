@@ -277,8 +277,6 @@ const completeSessionTransaction = db.transaction((
         );
     }
 
-    const playerIds = [...new Set(contribution.playerIds)];
-
     const findPassiveQuest = db.prepare(`
         SELECT
             id,

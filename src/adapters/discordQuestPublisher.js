@@ -180,7 +180,8 @@ export async function publishPassiveQuestProgress(
         `${mentions.join(', ')} ont fait progresser cette quête`,
         quest.type === 'OBJECTIVE'
             ? `Progression : **${quest.currentQuantity} / ${quest.targetQuantity}**`
-            : `Contributions : **${quest.currentQuantity}**`
+            : `Contributions : **${quest.currentQuantity}**`,
+        quest.status === 'CLOSED' ? '**Objectif atteint !**' : null
     ].join('\n\n');
 
     await thread.send({
@@ -453,4 +454,20 @@ export async function markQuestAvailable(discordGuildId, channelId, threadId) {
         previousTagName: 'En cours',
         unarchive: true
     });
+}
+
+export async function sendPassiveQuestInvalidationDM(player) {
+    if (!client) {
+        throw new Error(`Le client Discord n'est pas initialisé`);
+    }
+
+    const user = await client.users.fetch(player.discordUserId);
+
+    await user.send(
+        `Puanteur que tu es ! Tu a voulu m'arnaquer ?\n\n` +
+        `Personnages possédés : ${player.characterCount}\n` +
+        `Personnage utilisé dans la quête active : ${player.activeCharacterCount}\n` +
+        `Personnages disponibles pour les quêtes passives : ${player.availableCharacterCount}\n` +
+        `Quêtes passives auxquelles tu étais abonné : ${player.subscriptionCount}`
+    );
 }

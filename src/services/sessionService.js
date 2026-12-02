@@ -552,6 +552,68 @@ export function createSessionService(
             throw new Error("Cette session n'est plus terminable");
         }
 
+        for (const passiveResult of completion.passiveQuestResults) {
+            const passiveQuest = passiveQuests.find(
+                quest => quest.id === passiveResult.questId
+            );
+
+            if (!passiveQuest) {
+                continue;
+            }
+
+            const updatedQuest = {
+                ...passiveQuest,
+                currentQuantity: passiveResult.currentQuantity,
+                status: passiveResult.completed ? 'CLOSED' : 'OPEN'
+            };
+
+            try {
+                await questPublisher.updatePassiveQuestPost(
+                    discordGuildId,
+                    guild.passiveQuestsChannelId,
+                    updatedQuest
+                );
+            } catch (error) {
+                console.error('Échec de mise à jour du post de quête passive :', error);
+                warnings.push(`Le post de la quête passive "${passiveResult.title}" n'a pas pu être mis à jour`);
+            }
+
+            try {
+                await questPublisher.publishPassiveQuestProgress(
+                    discordGuildId,
+                    guild.passiveQuestsChannelId,
+                    passiveQuest.discordThreadId,
+                    updatedQuest,
+                    passiveResult.contributors
+                );
+            } catch (error) {
+                console.error('Échec de publication de la progression passive :', error);
+                warnings.push(`La progression de la quête passive "${passiveResult.title}" n'a pas pu être publiée`);
+            }
+
+            if (passiveResult.completed) {
+                try {
+                    await questPublisher.clearPassiveQuestReactions(
+                        discordGuildId,
+                        guild.passiveQuestsChannelId,
+                        passiveQuest.discordThreadId
+                    );
+                } catch (error) {
+                    console.error('Échec de suppression des réactions passives :', error);
+                    warnings.push(`Les réactions de la quête passive "${passiveResult.title}" n'ont pas pu être supprimées`);
+                }
+            }
+        }
+
+        for (const player of invalidatedPlayers) {
+            try {
+                await questPublisher.sendPassiveQuestInvalidationDM(player);
+            } catch (error) {
+                console.error('Échec du MP de contribution passive invalide :', error);
+                warnings.push(`Impossible d'envoyer un MP à <@${player.discordUserId}> concernant ses contributions passives`);
+            }
+        }
+
         try {
             await questPublisher.markQuestCompleted(
                 discordGuildId,
