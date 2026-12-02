@@ -190,7 +190,11 @@ export function cancelReservation(discordGuildId, sessionId) {
     return cancelReservationTransaction(discordGuildId, sessionId);
 }
 
-const completeSessionTransaction = db.transaction((discordGuildId, sessionId) => {
+const completeSessionTransaction = db.transaction((
+    discordGuildId,
+    sessionId,
+    passiveContributions = []
+) => {
     const session = db.prepare(`
         SELECT
             sessions.id,
@@ -207,9 +211,9 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         INNER JOIN active_quests ON active_quests.id = sessions.active_quest_id
             AND active_quests.guild_id = sessions.guild_id
         WHERE guilds.discord_guild_id = ?
-          AND sessions.id = ?
-          AND sessions.status = 'SCHEDULED'
-          AND active_quests.status = 'RESERVED'
+            AND sessions.id = ?
+            AND sessions.status = 'SCHEDULED'
+            AND active_quests.status = 'RESERVED'
     `).get(discordGuildId, sessionId);
 
     if (!session) {
@@ -224,7 +228,7 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         INNER JOIN players ON players.id = session_players.player_id
             AND players.guild_id = session_players.guild_id
         WHERE session_players.guild_id = ?
-          AND session_players.session_id = ?
+            AND session_players.session_id = ?
     `).all(session.guildId, session.id);
 
     if (participants.length === 0) {
@@ -239,10 +243,10 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         SET total_xp = total_xp + ?,
             sessions_played = sessions_played + 1
         WHERE id = ?
-          AND guild_id = ?
+            AND guild_id = ?
     `);
 
-    const insertXpHistory = db.prepare(`
+    const insertActiveXpHistory = db.prepare(`
         INSERT INTO xp_history (
             guild_id,
             session_id,
@@ -262,10 +266,10 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         );
 
         if (result.changes !== 1) {
-            throw new Error(`Impossible de mettre à jour les statistiques`);
+            throw new Error('Impossible de mettre à jour les statistiques');
         }
 
-        insertXpHistory.run(
+        insertActiveXpHistory.run(
             session.guildId,
             session.id,
             participant.playerId,
@@ -273,13 +277,154 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         );
     }
 
+    const findPassiveQuest = db.prepare(`
+        SELECT
+            id,
+            title,
+            type,
+            target_quantity AS targetQuantity,
+            current_quantity AS currentQuantity,
+            xp_reward AS xpReward
+        FROM passive_quests
+        WHERE id = ?
+            AND status = 'OPEN'
+    `);
+
+    const findPassiveContributors = db.prepare(`
+        SELECT
+            id AS playerId,
+            discord_user_id AS discordUserId
+        FROM players
+        WHERE id IN (
+            SELECT value
+            FROM json_each(?)
+        )
+    `);
+
+    const updatePassiveQuest = db.prepare(`
+        UPDATE passive_quests
+        SET current_quantity = ?,
+            status = ?,
+            completed_at = CASE
+                WHEN ? = 1 THEN CURRENT_TIMESTAMP
+                ELSE completed_at
+            END,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+            AND status = 'OPEN'
+    `);
+
+    const updatePassivePlayerXp = db.prepare(`
+        UPDATE players
+        SET total_xp = total_xp + ?
+        WHERE id = ?
+    `);
+
+    const insertPassiveXpHistory = db.prepare(`
+        INSERT INTO xp_history (
+            guild_id,
+            session_id,
+            player_id,
+            source_type,
+            passive_quest_id,
+            amount
+        )
+        VALUES (?, ?, ?, 'PASSIVE_QUEST', ?, ?)
+    `);
+
+    const passiveQuestResults = [];
+
+    for (const contribution of passiveContributions) {
+        const playerIds = [...new Set(contribution.playerIds)];
+
+        if (playerIds.length === 0) {
+            continue;
+        }
+
+        const quest = findPassiveQuest.get(contribution.passiveQuestId);
+
+        if (!quest) {
+            continue;
+        }
+
+        const contributors = findPassiveContributors.all(
+            JSON.stringify(playerIds)
+        );
+
+        if (contributors.length !== playerIds.length) {
+            throw new Error('Un contributeur de quête passive est introuvable');
+        }
+
+        const previousQuantity = quest.currentQuantity;
+        const newQuantity = quest.type === 'OBJECTIVE'
+            ? Math.min(
+                quest.currentQuantity + contributors.length,
+                quest.targetQuantity
+            )
+            : quest.currentQuantity + contributors.length;
+
+        const completed = quest.type === 'OBJECTIVE'
+            && newQuantity >= quest.targetQuantity;
+
+        const updateResult = updatePassiveQuest.run(
+            newQuantity,
+            completed ? 'CLOSED' : 'OPEN',
+            completed ? 1 : 0,
+            quest.id
+        );
+
+        if (updateResult.changes !== 1) {
+            throw new Error('Impossible de mettre à jour la quête passive');
+        }
+
+        const rewardedPlayerIds = [];
+
+        const shouldReward = quest.type === 'REPEATABLE' || completed;
+
+        if (shouldReward) {
+            for (const contributor of contributors) {
+                const result = updatePassivePlayerXp.run(
+                    quest.xpReward,
+                    contributor.playerId
+                );
+
+                if (result.changes !== 1) {
+                    throw new Error('Impossible de distribuer les XP passifs');
+                }
+
+                insertPassiveXpHistory.run(
+                    session.guildId,
+                    session.id,
+                    contributor.playerId,
+                    quest.id,
+                    quest.xpReward
+                );
+
+                rewardedPlayerIds.push(contributor.playerId);
+            }
+        }
+
+        passiveQuestResults.push({
+            questId: quest.id,
+            title: quest.title,
+            type: quest.type,
+            previousQuantity,
+            currentQuantity: newQuantity,
+            targetQuantity: quest.targetQuantity,
+            completed,
+            xpReward: quest.xpReward,
+            contributors,
+            rewardedPlayerIds
+        });
+    }
+
     const updateSession = db.prepare(`
         UPDATE sessions
         SET status = 'COMPLETED',
             completed_at = CURRENT_TIMESTAMP
         WHERE id = ?
-          AND guild_id = ?
-          AND status = 'SCHEDULED'
+            AND guild_id = ?
+            AND status = 'SCHEDULED'
     `).run(session.id, session.guildId);
 
     if (updateSession.changes !== 1) {
@@ -291,8 +436,8 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         SET status = 'COMPLETED',
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
-          AND guild_id = ?
-          AND status = 'RESERVED'
+            AND guild_id = ?
+            AND status = 'RESERVED'
     `).run(session.questId, session.guildId);
 
     if (updateQuest.changes !== 1) {
@@ -309,12 +454,21 @@ const completeSessionTransaction = db.transaction((discordGuildId, sessionId) =>
         discordMessageId: session.discordMessageId,
         activeQuestsChannelId: session.activeQuestsChannelId,
         generalChannelId: session.generalChannelId,
-        participants
+        participants,
+        passiveQuestResults
     };
 });
 
-export function completeSession(discordGuildId, sessionId) {
-    return completeSessionTransaction(discordGuildId, sessionId);
+export function completeSession(
+    discordGuildId,
+    sessionId,
+    passiveContributions = []
+) {
+    return completeSessionTransaction(
+        discordGuildId,
+        sessionId,
+        passiveContributions
+    );
 }
 
 const createReservationTransaction = db.transaction((

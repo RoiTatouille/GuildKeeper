@@ -1,5 +1,8 @@
 import { ChannelType } from 'discord.js';
-import { formatQuestContent } from '../utils/formatQuestContent.js';
+import {
+    formatQuestContent,
+    formatPassiveQuestContent
+} from '../utils/formatQuestContent.js';
 
 let client;
 
@@ -87,6 +90,161 @@ export async function publishQuest(discordGuildId, channelId, quest) {
     });
 
     return thread.id;
+}
+
+export async function publishPassiveQuest(discordGuildId, channelId, quest) {
+    const channel = await fetchGuildChannel(
+        discordGuildId,
+        channelId,
+        ChannelType.GuildForum,
+        `Le salon configuré n'est pas un forum`
+    );
+
+    const tagName = quest.type === 'REPEATABLE'
+        ? 'Répétable'
+        : 'Objectif';
+
+    const tag = channel.availableTags.find(
+        availableTag => availableTag.name === tagName
+    );
+
+    if (!tag) {
+        throw new Error(`Le tag ${tagName} est absent du forum`);
+    }
+
+    const thread = await channel.threads.create({
+        name: `[#${quest.id}] ${quest.title}`,
+        message: {
+            content: buildPassiveQuestContent(quest)
+        },
+        appliedTags: [tag.id]
+    });
+
+    return thread.id;
+}
+
+export async function updatePassiveQuestPost(
+    discordGuildId,
+    channelId,
+    quest
+) {
+    const thread = await fetchQuestThread(
+        discordGuildId,
+        channelId,
+        quest.discordThreadId
+    );
+
+    const tagName = quest.type === 'REPEATABLE'
+        ? 'Répétable'
+        : 'Objectif';
+
+    const tag = thread.parent.availableTags.find(
+        availableTag => availableTag.name === tagName
+    );
+
+    if (!tag) {
+        throw new Error(`Le tag ${tagName} est absent du forum`);
+    }
+
+    await thread.setName(`[#${quest.id}] ${quest.title}`);
+    await thread.setAppliedTags([tag.id]);
+
+    const starterMessage = await thread.messages.fetch({
+        message: thread.id,
+        force: true
+    });
+
+    await starterMessage.edit({
+        content: buildPassiveQuestContent(quest)
+    });
+}
+
+export async function publishPassiveQuestProgress(
+    discordGuildId,
+    channelId,
+    threadId,
+    quest,
+    contributors,
+    guildMasters = []
+) {
+    const thread = await fetchQuestThread(
+        discordGuildId,
+        channelId,
+        threadId
+    );
+
+    const mentions = contributors.map(
+        contributor => `<@${contributor.discordUserId}>`
+    );
+
+    const guildMasterIds = guildMasters.map(
+        guildMaster => guildMaster.discordUserId
+    );
+
+    const guildMasterMentions = [...new Set(guildMasterIds)].map(
+        discordUserId => `<@${discordUserId}>`
+    );
+
+    const content = [
+        `${mentions.join(', ')} ont fait progresser cette quête`,
+        quest.type === 'OBJECTIVE'
+            ? `Progression : **${quest.currentQuantity} / ${quest.targetQuantity}**`
+            : `Contributions : **${quest.currentQuantity}**`,
+        quest.status === 'CLOSED' ? '**Objectif atteint !**' : null,
+        guildMasterMentions.length > 0
+            ? `${guildMasterMentions.join(', ')} fin de la quête !`
+            : null
+    ].filter(Boolean).join('\n\n');
+
+    await thread.send({
+        content,
+        allowedMentions: {
+            users: [
+                ...new Set([
+                    ...contributors.map(contributor => contributor.discordUserId),
+                    ...guildMasterIds
+                ])
+            ]
+        }
+    });
+}
+
+export async function clearPassiveQuestReactions(
+    discordGuildId,
+    channelId,
+    threadId
+) {
+    const thread = await fetchQuestThread(
+        discordGuildId,
+        channelId,
+        threadId
+    );
+
+    const starterMessage = await thread.fetchStarterMessage();
+
+    if (!starterMessage) {
+        throw new Error('Le message initial de cette quête est introuvable');
+    }
+
+    await starterMessage.reactions.removeAll();
+}
+
+export async function deletePassiveQuestPost(
+    discordGuildId,
+    channelId,
+    threadId
+) {
+    const thread = await fetchQuestThread(
+        discordGuildId,
+        channelId,
+        threadId
+    );
+
+    await thread.delete();
+}
+
+function buildPassiveQuestContent(quest) {
+    return formatPassiveQuestContent(quest);
 }
 
 export async function publishSessionRecap(discordGuildId, session) {
@@ -313,4 +471,20 @@ export async function markQuestAvailable(discordGuildId, channelId, threadId) {
         previousTagName: 'En cours',
         unarchive: true
     });
+}
+
+export async function sendPassiveQuestInvalidationDM(player) {
+    if (!client) {
+        throw new Error(`Le client Discord n'est pas initialisé`);
+    }
+
+    const user = await client.users.fetch(player.discordUserId);
+
+    await user.send(
+        `Puanteur que tu es ! Tu a voulu m'arnaquer ?\n\n` +
+        `Personnages possédés : ${player.characterCount}\n` +
+        `Personnage utilisé dans la quête active : ${player.activeCharacterCount}\n` +
+        `Personnages disponibles pour les quêtes passives : ${player.availableCharacterCount}\n` +
+        `Quêtes passives auxquelles tu étais abonné : ${player.subscriptionCount}`
+    );
 }

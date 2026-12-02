@@ -13,6 +13,18 @@ export function createGuildService(guildRepository) {
         return true;
     }
 
+    function setPassiveQuestsChannel(discordGuildId, channelId) {
+        validateDiscordId(discordGuildId);
+        validateDiscordId(channelId);
+
+        guildRepository.updatePassiveQuestsChannel(
+            discordGuildId,
+            channelId
+        );
+
+        return true;
+    }
+
     function getGuild(discordGuildId) {
         validateDiscordId(discordGuildId);
 
@@ -49,6 +61,7 @@ export function createGuildService(guildRepository) {
 
     return {
         setActiveQuestsChannel,
+        setPassiveQuestsChannel,
         setGeneralChannel,
         setMaxLevel,
         getMaxLevel,
