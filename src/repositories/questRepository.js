@@ -174,6 +174,7 @@ export function cancel(discordGuildId, questId) {
         UPDATE active_quests
         SET
             status = 'CANCELLED',
+            completed_at = CURRENT_TIMESTAMP,
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
           AND guild_id = (
@@ -200,6 +201,40 @@ export function setDiscordMessageId(discordGuildId, questId, messageId) {
               WHERE discord_guild_id = ?
           )
     `).run(messageId, questId, discordGuildId);
+
+    return result.changes > 0;
+}
+
+export function findAllEligibleForCleanup(discordGuildId) {
+    return db.prepare(`
+        SELECT
+            active_quests.id,
+            active_quests.title,
+            active_quests.status,
+            active_quests.discord_message_id AS discordMessageId,
+            active_quests.completed_at AS completedAt
+        FROM active_quests
+        INNER JOIN guilds ON guilds.id = active_quests.guild_id
+        WHERE guilds.discord_guild_id = ?
+          AND active_quests.status IN ('COMPLETED', 'CANCELLED')
+          AND active_quests.completed_at <= datetime('now', '-0 days')
+          AND active_quests.discord_message_id IS NOT NULL
+    `).all(discordGuildId);
+}
+
+export function clearDiscordMessageId(discordGuildId, questId) {
+    const result = db.prepare(`
+        UPDATE active_quests
+        SET
+            discord_message_id = NULL,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND guild_id = (
+              SELECT id
+              FROM guilds
+              WHERE discord_guild_id = ?
+          )
+    `).run(questId, discordGuildId);
 
     return result.changes > 0;
 }
