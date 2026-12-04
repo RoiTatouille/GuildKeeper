@@ -34,6 +34,48 @@ export function createAvailabilityService(availabilityRepository) {
         return formatSlot(slot, timezone);
     }
 
+   function addMultipleAvailability(discordGuildId, entries, createdByDiscordId) {
+        validateDiscordId(discordGuildId, 'discordGuildId');
+        validateDiscordId(createdByDiscordId, 'createdByDiscordId');
+
+        if (!Array.isArray(entries) || entries.length === 0) {
+            throw new Error('Aucun créneau fourni');
+        }
+
+        const timezone = availabilityRepository.getTimezone(discordGuildId);
+        const existingSlots = availabilityRepository.findActiveByGuild(discordGuildId);
+
+        const newSlots = entries.map((entry, index) => {
+            const startsAt = localDateTimeToUtc(entry.start, timezone);
+            const endsAt = localDateTimeToUtc(entry.end, timezone);
+
+            if (Date.parse(startsAt) >= Date.parse(endsAt)) {
+                throw new Error(`Ligne ${index + 1} : la date de fin doit être après le début`);
+            }
+
+            return { startsAt, endsAt };
+        });
+
+        for (let i = 0; i < newSlots.length; i++) {
+            const otherSlots = [
+                ...existingSlots,
+                ...newSlots.slice(0, i)
+            ];
+
+            if (hasOverlap(otherSlots, newSlots[i].startsAt, newSlots[i].endsAt)) {
+                throw new Error(`Ligne ${i + 1} : ce créneau chevauche une disponibilité existante ou un autre créneau de la liste`);
+            }
+        }
+
+        const createdSlots = availabilityRepository.createMultiple(
+            discordGuildId,
+            newSlots,
+            createdByDiscordId
+        );
+
+        return createdSlots.map(slot => formatSlot(slot, timezone));
+    }
+
     function editAvailability(discordGuildId, slotId, start, end) {
         validateDiscordId(discordGuildId, 'discordGuildId');
         validateSlotId(slotId);
@@ -156,6 +198,7 @@ export function createAvailabilityService(availabilityRepository) {
 
     return {
         addAvailability,
+        addMultipleAvailability,
         editAvailability,
         removeAvailability,
         listAvailability

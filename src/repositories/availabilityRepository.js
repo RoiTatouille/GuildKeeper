@@ -51,6 +51,51 @@ export function create(discordGuildId, startsAt, endsAt, createdByDiscordId) {
     })();
 }
 
+export function createMultiple(discordGuildId, slots, createdByDiscordId) {
+    return db.transaction(() => {
+        db.prepare(`
+            INSERT INTO guilds (discord_guild_id)
+            VALUES (?)
+            ON CONFLICT(discord_guild_id) DO NOTHING
+        `).run(discordGuildId);
+
+        const guild = db.prepare(`
+            SELECT id
+            FROM guilds
+            WHERE discord_guild_id = ?
+        `).get(discordGuildId);
+
+        const insert = db.prepare(`
+            INSERT INTO available_slots (
+                guild_id,
+                starts_at,
+                ends_at,
+                created_by_discord_id
+            )
+            VALUES (?, ?, ?, ?)
+        `);
+
+        return slots.map(slot => {
+            const result = insert.run(
+                guild.id,
+                slot.startsAt,
+                slot.endsAt,
+                createdByDiscordId
+            );
+
+            return db.prepare(`
+                SELECT
+                    id,
+                    starts_at AS startsAt,
+                    ends_at AS endsAt,
+                    is_active AS isActive
+                FROM available_slots
+                WHERE id = ?
+            `).get(Number(result.lastInsertRowid));
+        });
+    })();
+}
+
 export function findActiveByGuild(discordGuildId) {
     return db.prepare(`
         SELECT

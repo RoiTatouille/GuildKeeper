@@ -25,7 +25,17 @@ export default {
                         .setRequired(true)
                 )
         )
-
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('addlist')
+                .setDescription('Ajoute plusieurs créneaux')
+                .addStringOption(option =>
+                    option
+                        .setName('slots')
+                        .setDescription('Un créneau par ligne (Format: AAAA-MM-JJ HH:mm): début | fin')
+                        .setRequired(true)
+                )
+        )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remove')
@@ -74,7 +84,7 @@ export default {
         try {
             const subcommand = interaction.options.getSubcommand();
 
-            if (['add', 'edit', 'remove'].includes(subcommand)) {
+            if (['add', 'addlist', 'edit', 'remove'].includes(subcommand)) {
                 if (!await requireGuildMaster(interaction)) return;
             }
 
@@ -101,7 +111,52 @@ export default {
                     });
                     break;
                 }
+                case 'addlist': {
+                    const input = interaction.options.getString('slots');
 
+                    const lines = input
+                        .split('\n')
+                        .map(line => line.trim())
+                        .filter(Boolean);
+
+                    const entries = lines.map((line, index) => {
+                        const parts = line.split('|').map(part => part.trim());
+
+                        if (
+                            parts.length !== 2 ||
+                            !parts[0] ||
+                            !parts[1]
+                        ) {
+                            throw new Error(`Ligne ${index + 1} : format invalide`);
+                        }
+
+                        return {
+                            start: parts[0],
+                            end: parts[1]
+                        };
+                    });
+
+                    const slots = availabilityService.addMultipleAvailability(
+                        interaction.guildId,
+                        entries,
+                        interaction.user.id
+                    );
+
+                    await interaction.reply({
+                        content: [
+                            `**${slots.length} créneau(x) ajouté(s) !**`,
+                            '',
+                            ...slots.map(slot => [
+                                `**Créneau #${slot.id}**`,
+                                `Début : ${slot.startsAtFormatted}`,
+                                `Fin : ${slot.endsAtFormatted}`
+                            ].join('\n'))
+                        ].join('\n'),
+                        ephemeral: true
+                    });
+
+                    break;
+                }
                 case 'edit': {
                     const slotId = interaction.options.getInteger('id');
                     const start = interaction.options.getString('start');
