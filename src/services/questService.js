@@ -233,10 +233,65 @@ export function createQuestService(
         return questRepository.findAllByGuild(discordGuildId);
     }
 
+    function getCleanupPreview(discordGuildId) {
+        validateDiscordId(discordGuildId);
+
+        const quests = questRepository.findAllEligibleForCleanup(discordGuildId);
+
+        return {
+            quests,
+            total: quests.length,
+            completed: quests.filter(quest => quest.status === 'COMPLETED').length,
+            cancelled: quests.filter(quest => quest.status === 'CANCELLED').length
+        };
+    }
+
+    async function cleanQuests(discordGuildId) {
+        validateDiscordId(discordGuildId);
+
+        const guild = guildRepository.findByDiscordId(discordGuildId);
+
+        if (!guild?.activeQuestsChannelId) {
+            throw new Error('Aucun salon de quêtes configuré');
+        }
+
+        const quests = questRepository.findAllEligibleForCleanup(discordGuildId);
+        const results = {
+            deleted: 0,
+            failed: []
+        };
+
+        for (const quest of quests) {
+            try {
+                await questPublisher.deleteQuestPost(
+                    guild.activeQuestsChannelId,
+                    quest.discordMessageId
+                );
+
+                questRepository.clearDiscordMessageId(
+                    discordGuildId,
+                    quest.id
+                );
+
+                results.deleted++;
+            } catch (error) {
+                results.failed.push({
+                    questId: quest.id,
+                    title: quest.title,
+                    error: error.message
+                });
+            }
+        }
+
+        return results;
+    }
+
     return {
         createQuest,
         editQuest,
         cancelQuest,
-        listQuests
+        listQuests,
+        getCleanupPreview,
+        cleanQuests
     };
 }

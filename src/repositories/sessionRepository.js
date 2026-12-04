@@ -434,6 +434,7 @@ const completeSessionTransaction = db.transaction((
     const updateQuest = db.prepare(`
         UPDATE active_quests
         SET status = 'COMPLETED',
+            completed_at = CURRENT_TIMESTAMP,
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
             AND guild_id = ?

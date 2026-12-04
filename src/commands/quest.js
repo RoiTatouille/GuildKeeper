@@ -1,4 +1,9 @@
-import { SlashCommandBuilder } from 'discord.js';
+import {
+    SlashCommandBuilder,
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle
+} from 'discord.js';
 import { questService } from '../container.js';
 import { splitMessages } from '../utils/splitMessages.js';
 import { requireGuildMaster } from '../utils/requireGuildMaster.js';
@@ -128,13 +133,18 @@ export default {
             subcommand
                 .setName('list')
                 .setDescription('Afficher les quêtes actives')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('clean')
+                .setDescription('Nettoyer les anciens posts de quêtes')
         ),
 
 
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
 
-        if (['create', 'edit', 'cancel'].includes(subcommand)) {
+        if (['create', 'edit', 'cancel', 'clean'].includes(subcommand)) {
             if (!await requireGuildMaster(interaction)) return;
         }
 
@@ -239,11 +249,108 @@ export default {
                     });
                 }
             }
+            if (subcommand === 'clean') {
+                const preview = questService.getCleanupPreview(interaction.guildId);
+
+                if (preview.total === 0) {
+                    await interaction.reply({
+                        content: 'Aucun post à nettoyer',
+                        ephemeral: true
+                    });
+
+                    return;
+                }
+
+                const confirmButton = new ButtonBuilder()
+                    .setCustomId(`quest-clean-confirm-${interaction.id}`)
+                    .setLabel('Confirmer')
+                    .setStyle(ButtonStyle.Danger);
+
+                const cancelButton = new ButtonBuilder()
+                    .setCustomId(`quest-clean-cancel-${interaction.id}`)
+                    .setLabel('Annuler')
+                    .setStyle(ButtonStyle.Secondary);
+
+                const row = new ActionRowBuilder()
+                    .addComponents(confirmButton, cancelButton);
+
+                await interaction.reply({
+                    content: [
+                        '**Nettoyage des anciens posts de quêtes**',
+                        `Posts concernés : **${preview.total}**`,
+                        `Quêtes terminées : **${preview.completed}**`,
+                        `Quêtes annulées : **${preview.cancelled}**`,
+                        '',
+                        'Suppression est irréversible !',
+                        'Confirmer le nettoyage ?'
+                    ].join('\n'),
+                    components: [row],
+                    ephemeral: true
+                });
+
+                const response = await interaction.fetchReply();
+
+                let confirmation;
+
+                try {
+                    confirmation = await response.awaitMessageComponent({
+                        filter: button =>
+                            button.user.id === interaction.user.id &&
+                            [
+                                `quest-clean-confirm-${interaction.id}`,
+                                `quest-clean-cancel-${interaction.id}`
+                            ].includes(button.customId),
+                        time: 60000
+                    });
+                } catch {
+                    await interaction.editReply({
+                        content: 'Confirmation expirée',
+                        components: []
+                    });
+
+                    return;
+                }
+
+                if (confirmation.customId === `quest-clean-cancel-${interaction.id}`) {
+                    await confirmation.update({
+                        content: 'Nettoyage annulé',
+                        components: []
+                    });
+
+                    return;
+                }
+
+                await confirmation.update({
+                    content: 'Nettoyage en cours...',
+                    components: []
+                });
+
+                const result = await questService.cleanQuests(interaction.guildId);
+
+                await interaction.editReply({
+                    content: [
+                        '**Nettoyage terminé**',
+                        `Posts supprimés : **${result.deleted}**`,
+                        `Échecs : **${result.failed.length}**`,
+                        result.failed.length > 0
+                            ? `Échecs :\n${result.failed.map(quest => `- #${quest.questId} ${quest.title} : ${quest.error}`).join('\n')}`
+                            : null
+                    ].filter(Boolean).join('\n')
+                });
+
+                return;
+            }
         } catch (error) {
-            await interaction.reply({
+            const reply = {
                 content: error.message,
                 ephemeral: true
-            });
+            };
+
+            if (interaction.replied || interaction.deferred) {
+                await interaction.editReply(reply);
+            } else {
+                await interaction.reply(reply);
+            }
         }
     }
 };
