@@ -104,6 +104,21 @@ export default {
                         channel.id
                     );
 
+                    await channel.send({
+                        content: `*Une silhouette soigneusement vêtue s'avance au milieu de la salle...*
+
+                        Bien le bonjour, membres de la guilde !
+
+                        Permettez-moi de me présenter. Je suis l'intendant de cette guilde et j'aurai désormais la charge de veillé à son bon fonctionnement.
+
+                        C'est auprès de moi que vous pourrez retrouver les informations relatives à la guilde, suivre vos missions et consulter les différents registres.
+                        Je serai également chargé de vous transmettre les annonces importantes et de tenir chacun informé de la vie de la guilde.
+
+                        Je me tiens à votre disposition pour vous transmettre ma sagesse et vous souhaite à tous une excellente journée.
+
+                        Et n'oubliez pas : le talent ouvre les portes, mais le panache fait qu'on s'en souvient !`
+                    });
+
                     await interaction.reply({
                         content: `Salon des annonces configuré : ${channel}`
                     });
