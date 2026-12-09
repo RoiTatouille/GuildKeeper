@@ -150,7 +150,7 @@ export default {
                     let message = [
                         `**#${reservation.id} - Session réservée : ${reservation.questTitle}**`,
                         `Créneau : <t:${startsAt}:F> → <t:${endsAt}:t>`,
-                        `MJ : <@${interaction.user.id}>`,
+                        `MJ : <@${reservation.gameMasterDiscordId}>`,
                         `Participants : ${participantMentions}`
                     ].join('\n');
 
@@ -209,7 +209,7 @@ export default {
                         return [
                             `**#${session.id} - ${session.questTitle}**`,
                             `Date : <t:${startsAt}:F> → <t:${endsAt}:t>`,
-                            `MJ : <@${session.reservedByDiscordId}>`,
+                            `MJ : <@${session.gameMasterDiscordId}>`,
                             `Participants : ${participants}`
                         ].join('\n');
                     });

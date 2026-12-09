@@ -48,6 +48,7 @@ export function findActiveSlotById(discordGuildId, slotId) {
         SELECT
             available_slots.id,
             available_slots.guild_id AS guildId,
+            available_slots.created_by_discord_id AS gameMasterDiscordId,
             available_slots.starts_at AS startsAt,
             available_slots.ends_at AS endsAt
         FROM available_slots
@@ -66,6 +67,7 @@ export function findAllScheduledSessions(discordGuildId) {
             active_quests.title AS questTitle,
             available_slots.starts_at AS startsAt,
             available_slots.ends_at AS endsAt,
+            available_slots.created_by_discord_id AS gameMasterDiscordId,
             players.discord_user_id AS discordUserId,
             session_players.status AS playerStatus
         FROM sessions
@@ -490,9 +492,13 @@ const createReservationTransaction = db.transaction((
     }
 
     const slot = db.prepare(`
-        SELECT id
+        SELECT
+            id,
+            created_by_discord_id AS gameMasterDiscordId
         FROM available_slots
-        WHERE id = ? AND guild_id = ? AND is_active = 1
+        WHERE id = ?
+            AND guild_id = ?
+            AND is_active = 1
     `).get(slotId, guildId);
 
     if (!slot) {
@@ -563,7 +569,8 @@ const createReservationTransaction = db.transaction((
         id: Number(session.lastInsertRowid),
         questId,
         slotId,
-        playerCount: playerIds.length
+        playerCount: playerIds.length,
+        gameMasterDiscordId: slot.gameMasterDiscordId
     };
 });
 
