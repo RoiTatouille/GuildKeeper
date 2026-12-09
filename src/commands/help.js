@@ -18,10 +18,11 @@ const categories = [
 
 const pages = {
     home: [
-        '**Bienvenue dans GuildKeeper !**',
+        'Besoin d\'un renseignement ? Vous êtes au bon endroit !',
+        'Je suis l\'intendant de cette guilde. Registres, missions, membres et activités de la guilde : je veille à ce que tout soit en ordre.',
+        'Vous trouverez ci-dessous les différents registres mis à votre disposition. Consultez-les à votre convenance, et n\'hésitez pas à faire appel à moi si vous avez besoin d\'assistance.',
         '',
-        'Je suis l\'intendant de la guilde',
-        'Voici mes fonctions:'
+        '**Que souhaitez-vous consulter ?**'
     ].join('\n'),
 
     players: [
