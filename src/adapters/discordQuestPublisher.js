@@ -481,10 +481,11 @@ export async function sendPassiveQuestInvalidationDM(player) {
     const user = await client.users.fetch(player.discordUserId);
 
     await user.send(
-        `Puanteur que tu es ! Tu a voulu m'arnaquer ?\n\n` +
-        `Personnages possédés : ${player.characterCount}\n` +
-        `Personnage utilisé dans la quête active : ${player.activeCharacterCount}\n` +
-        `Personnages disponibles pour les quêtes passives : ${player.availableCharacterCount}\n` +
-        `Quêtes passives auxquelles tu étais abonné : ${player.subscriptionCount}`
+        `Puanteur que tu es ! Tu as voulu m'arnaquer ?\n\n` +
+        `Tu es inscrit à trop de quête passive !\n\n` +
+        `J'ai bien vu que tu ne possédais que ${player.characterCount} personnage(s), ` +
+        `et qu'il y en a ${player.activeCharacterCount} dans une quête active !\n\n` +
+        `DONC ${player.availableCharacterCount} personnage(s) disponible(s) pour les quêtes passives ` +
+        `alors que tu es abonné à ${player.subscriptionCount} quête(s) passive(s) !!!`
     );
 }
