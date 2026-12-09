@@ -100,7 +100,8 @@ const pages = {
         '**Informations**',
         '',
         '`/intendant` - Vérifier que GuildKeeper fonctionne',
-        '`/registre` - Afficher cette aide'
+        '`/registre` - Afficher cette aide',
+        '`/r` - Lancer des dés (ex : 1d20+4 ou 2d6-2)'
     ].join('\n')
 };
 
