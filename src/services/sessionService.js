@@ -273,6 +273,7 @@ export function createSessionService(
                 questTitle: quest.title,
                 startsAt: slot.startsAt,
                 endsAt: slot.endsAt,
+                gameMasterDiscordId: slot.gameMasterDiscordId,
                 warnings,
                 discordWarning
             };
@@ -353,6 +354,7 @@ export function createSessionService(
                     questTitle: row.questTitle,
                     startsAt: row.startsAt,
                     endsAt: row.endsAt,
+                    gameMasterDiscordId: row.gameMasterDiscordId,
                     reservedByDiscordId: row.reservedByDiscordId,
                     status: 'SCHEDULED',
                     participants: []
