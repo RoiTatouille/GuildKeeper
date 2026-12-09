@@ -217,7 +217,7 @@ export function findAllEligibleForCleanup(discordGuildId) {
         INNER JOIN guilds ON guilds.id = active_quests.guild_id
         WHERE guilds.discord_guild_id = ?
           AND active_quests.status IN ('COMPLETED', 'CANCELLED')
-          AND active_quests.completed_at <= datetime('now', '-0 days')
+          AND active_quests.completed_at <= datetime('now', '-4 days')
           AND active_quests.discord_message_id IS NOT NULL
     `).all(discordGuildId);
 }
