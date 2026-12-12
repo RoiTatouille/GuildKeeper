@@ -40,8 +40,8 @@ export default {
                 )
                 .addIntegerOption(option =>
                     option
-                        .setName('slot')
-                        .setDescription('Identifiant du créneau')
+                        .setName('availability')
+                        .setDescription('Identifiant du créneau de disponibilité à réserver')
                         .setRequired(true)
                         .setMinValue(1)
                 )
@@ -119,7 +119,7 @@ export default {
         switch (subcommand) {
             case 'propose': {
                 const questId = interaction.options.getInteger('quest');
-                const slotId = interaction.options.getInteger('slot');
+                const slotId = interaction.options.getInteger('availability');
                 const participantsInput = interaction.options.getString('participants');
 
                 const { participantIds, error } = parseParticipantIds(participantsInput);

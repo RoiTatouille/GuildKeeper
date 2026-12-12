@@ -1,7 +1,94 @@
 import { SlashCommandBuilder } from 'discord.js';
+
 import { availabilityService } from '../container.js';
 import { splitMessages } from '../utils/splitMessages.js';
 import { requireGuildMaster } from '../utils/requireGuildMaster.js';
+
+function parseAvailabilityLine(line, index) {
+    const match = line.match(
+        /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2})(?:h(\d{2})?)?\s*-\s*(?:(\d{2})\/(\d{2})\/(\d{4})\s+)?(\d{1,2})(?:h(\d{2})?)?$/
+    );
+
+    if (!match) {
+        throw new Error(`Ligne ${index + 1} : format invalide`);
+    }
+
+    const [
+        ,
+        startDay,
+        startMonth,
+        startYear,
+        startHour,
+        startMinute,
+        endDay,
+        endMonth,
+        endYear,
+        endHour,
+        endMinute
+    ] = match;
+
+    function buildDate(day, month, year, hour, minute) {
+        const numericDay = Number(day);
+        const numericMonth = Number(month);
+        const numericYear = Number(year);
+        const numericHour = Number(hour);
+        const numericMinute = Number(minute ?? 0);
+
+        const date = new Date(Date.UTC(
+            numericYear,
+            numericMonth - 1,
+            numericDay
+        ));
+
+        if (
+            date.getUTCDate() !== numericDay ||
+            date.getUTCMonth() !== numericMonth - 1 ||
+            date.getUTCFullYear() !== numericYear ||
+            numericHour > 23 ||
+            numericMinute > 59
+        ) {
+            throw new Error(`Ligne ${index + 1} : date ou heure invalide`);
+        }
+
+        return {
+            value: `${year}-${month}-${day} ${String(numericHour).padStart(2, '0')}:${String(numericMinute).padStart(2, '0')}`,
+            timestamp: Date.UTC(
+                numericYear,
+                numericMonth - 1,
+                numericDay,
+                numericHour,
+                numericMinute
+            )
+        };
+    }
+
+    const start = buildDate(
+        startDay,
+        startMonth,
+        startYear,
+        startHour,
+        startMinute
+    );
+
+    const end = buildDate(
+        endDay ?? startDay,
+        endMonth ?? startMonth,
+        endYear ?? startYear,
+        endHour,
+        endMinute
+    );
+
+    if (end.timestamp <= start.timestamp) {
+        throw new Error(
+            `Ligne ${index + 1} : la fin doit être après le début. Précise une date de fin pour passer minuit`
+        );
+    }
+
+    return {
+        start: start.value,
+        end: end.value
+    };
+}
 
 export default {
     data: new SlashCommandBuilder()
@@ -11,31 +98,15 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('add')
-                .setDescription('Ajoute un créneau de dispo')
-                .addStringOption(option =>
-                    option
-                        .setName('start')
-                        .setDescription('Début : AAAA-MM-JJ HH:mm')
-                        .setRequired(true)
-                )
-                .addStringOption(option =>
-                    option
-                        .setName('end')
-                        .setDescription('Fin : AAAA-MM-JJ HH:mm')
-                        .setRequired(true)
-                )
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('addlist')
-                .setDescription('Ajoute plusieurs créneaux')
+                .setDescription('Ajoute une ou plusieurs disponibilités')
                 .addStringOption(option =>
                     option
                         .setName('slots')
-                        .setDescription('Un créneau par ligne (Format: AAAA-MM-JJ HH:mm): début | fin')
+                        .setDescription('Une disponibilité par ligne (ex : 12/12/2026 20h40-23h)')
                         .setRequired(true)
                 )
         )
+
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remove')
@@ -62,15 +133,9 @@ export default {
                 )
                 .addStringOption(option =>
                     option
-                        .setName('start')
-                        .setDescription('Nouveau début : AAAA-MM-JJ HH:mm')
-                        .setRequired(false)
-                )
-                .addStringOption(option =>
-                    option
-                        .setName('end')
-                        .setDescription('Nouvelle fin : AAAA-MM-JJ HH:mm')
-                        .setRequired(false)
+                        .setName('slot')
+                        .setDescription('Nouvelle disponibilité (ex : 12/12/2026 20h40-23h)')
+                        .setRequired(true)
                 )
         )
 
@@ -84,34 +149,12 @@ export default {
         try {
             const subcommand = interaction.options.getSubcommand();
 
-            if (['add', 'addlist', 'edit', 'remove'].includes(subcommand)) {
+            if (['add', 'edit', 'remove'].includes(subcommand)) {
                 if (!await requireGuildMaster(interaction)) return;
             }
 
             switch (subcommand) {
                 case 'add': {
-                    const start = interaction.options.getString('start');
-                    const end = interaction.options.getString('end');
-
-                    const slot = availabilityService.addAvailability(
-                        interaction.guildId,
-                        start,
-                        end,
-                        interaction.user.id
-                    );
-
-                    await interaction.reply({
-                        content: [
-                            `**Créneau #${slot.id} ajouté !**`,
-                            '',
-                            `Début : ${start}`,
-                            `Fin : ${end}`
-                        ].join('\n'),
-                        ephemeral: true
-                    });
-                    break;
-                }
-                case 'addlist': {
                     const input = interaction.options.getString('slots');
 
                     const lines = input
@@ -119,22 +162,9 @@ export default {
                         .map(line => line.trim())
                         .filter(Boolean);
 
-                    const entries = lines.map((line, index) => {
-                        const parts = line.split('|').map(part => part.trim());
-
-                        if (
-                            parts.length !== 2 ||
-                            !parts[0] ||
-                            !parts[1]
-                        ) {
-                            throw new Error(`Ligne ${index + 1} : format invalide`);
-                        }
-
-                        return {
-                            start: parts[0],
-                            end: parts[1]
-                        };
-                    });
+                    const entries = lines.map((line, index) =>
+                        parseAvailabilityLine(line, index)
+                    );
 
                     const slots = availabilityService.addMultipleAvailability(
                         interaction.guildId,
@@ -142,31 +172,43 @@ export default {
                         interaction.user.id
                     );
 
+                    const messages = splitMessages(
+                        slots.map(slot => [
+                            `**Créneau #${slot.id}**`,
+                            `Début : ${slot.startsAtFormatted}`,
+                            `Fin : ${slot.endsAtFormatted}`
+                        ].join('\n')),
+                        {
+                            header: `**${slots.length} créneau(x) ajouté(s) !**\n\n`
+                        }
+                    );
+
                     await interaction.reply({
-                        content: [
-                            `**${slots.length} créneau(x) ajouté(s) !**`,
-                            '',
-                            ...slots.map(slot => [
-                                `**Créneau #${slot.id}**`,
-                                `Début : ${slot.startsAtFormatted}`,
-                                `Fin : ${slot.endsAtFormatted}`
-                            ].join('\n'))
-                        ].join('\n'),
+                        content: messages[0],
                         ephemeral: true
                     });
 
+                    for (const message of messages.slice(1)) {
+                        await interaction.followUp({
+                            content: message,
+                            ephemeral: true
+                        });
+                    }
+
                     break;
                 }
+
                 case 'edit': {
                     const slotId = interaction.options.getInteger('id');
-                    const start = interaction.options.getString('start');
-                    const end = interaction.options.getString('end');
+                    const input = interaction.options.getString('slot');
+
+                    const { start, end } = parseAvailabilityLine(input, 0);
 
                     const slot = availabilityService.editAvailability(
                         interaction.guildId,
                         slotId,
-                        start ?? undefined,
-                        end ?? undefined
+                        start,
+                        end
                     );
 
                     if (!slot) {
@@ -186,6 +228,7 @@ export default {
                         ].join('\n'),
                         ephemeral: true
                     });
+
                     break;
                 }
 
@@ -203,6 +246,7 @@ export default {
                             : `Aucun créneau actif **#${slotId}** n'a été trouvé`,
                         ephemeral: true
                     });
+
                     break;
                 }
 
@@ -245,6 +289,7 @@ export default {
                             ephemeral: false
                         });
                     }
+
                     break;
                 }
             }
