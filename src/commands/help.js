@@ -44,12 +44,15 @@ const pages = {
         '**Disponibilités**',
         '',
         '`/availability list` - Afficher les créneaux disponibles',
-        '`/availability add` - Ajouter un créneau',
-        '`/availability addlist` - Ajouter plusieurs créneaux',
-        '`/availability edit` - Modifier un créneau',
-        '`/availability remove` - Désactiver un créneau',
+        '`/availability add` - Ajouter une ou plusieurs disponibilités (MJ uniquement)',
+        '`/availability edit` - Modifier un créneau (MJ uniquement)',
+        '`/availability remove` - Désactiver un créneau (MJ uniquement)',
         '',
-        '**Commandes MJ uniquement**'
+        'Exemples de formats pour écrire une disponibilité:',
+        '`12/12/2026 20h40-23h30`',
+        '`13/12/2026 20-23`',
+        '`14/12/2026 14h15-22`',
+        '`12/12/2026 20h40-13/12/2026 01h`'
     ].join('\n'),
 
     quests: [
@@ -93,7 +96,7 @@ const pages = {
         '`/guildmaster remove` - Retirer un MJ',
         '`/guildmaster list` - Afficher les MJ',
         '',
-        'Toutes ces commandes sont réservées au MJ'
+        '**Toutes ces commandes sont réservées au MJ**'
     ].join('\n'),
 
     information: [
