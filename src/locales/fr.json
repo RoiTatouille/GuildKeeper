@@ -67,5 +67,19 @@
             "invalid_max_level": "Le niveau maximum doit être supérieur ou égal à 1",
             "invalid_language": "Langue non prise en charge"
         }
+    },
+    "guildmaster": {
+        "add": {
+            "success": "{user} est maintenant maître de guilde",
+            "already_exists": "{user} est déjà maître de guilde"
+        },
+        "remove": {
+            "success": "{user} n'est plus maître de guilde",
+            "not_found": "{user} n'était pas maître de guilde"
+        },
+        "list": {
+            "title": "Maîtres de guilde",
+            "empty": "Aucun maître de guilde"
+        }
     }
 }

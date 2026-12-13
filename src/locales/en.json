@@ -68,5 +68,19 @@
             "invalid_max_level": "The maximum level must be at least 1",
             "invalid_language": "Unsupported language"
         }
+    },
+    "guildmaster": {
+        "add": {
+            "success": "{user} is now a Guild Master",
+            "already_exists": "{user} is already a Guild Master"
+        },
+        "remove": {
+            "success": "{user} is no longer a Guild Master",
+            "not_found": "{user} is not a Guild Master"
+        },
+        "list": {
+            "title": "Guild Masters",
+            "empty": "No Guild Masters"
+        }
     }
 }
