@@ -89,5 +89,34 @@
             "sessions": "Sessions jouées : **{count}**",
             "xp": "XP accumulée : **{xp}**"
         }
+    },
+    "character": {
+        "add": {
+            "success": "Personnage **{name}** ajouté (niveau {level}) (ID : {id})"
+        },
+        "list": {
+            "player_not_active": "**{displayName}** n'est pas actif dans la guilde",
+            "empty_player": "**{displayName}** n'a aucun personnage",
+            "empty_self": "Tu n'as aucun personnage",
+            "title": "**Personnages de {displayName} :**",
+            "level": "Niveau {level}",
+            "class": "Classe {class}",
+            "rank": "Rang {rank}",
+            "count": "{count} personnage(s)"
+        },
+        "edit": {
+            "missing_changes": "Tu dois fournir un nouveau nom, niveau, classe ou rang",
+            "success": "Personnage modifié : **{name}**, niveau {level}"
+        },
+        "delete": {
+            "success": "**{name}** a rendu l'âme au niveau {level}"
+        },
+        "errors": {
+            "not_found": "Personnage introuvable",
+            "player_not_found": "Joueur introuvable",
+            "empty_name": "Le nom du personnage ne peut pas être vide",
+            "name_too_long": "Le nom du personnage ne peut pas dépasser 100 caractères",
+            "invalid_level": "Le niveau du personnage doit être compris entre 1 et {maxLevel}"
+        }
     }
 }

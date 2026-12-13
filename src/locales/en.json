@@ -90,5 +90,34 @@
             "sessions": "Sessions played: **{count}**",
             "xp": "Total XP earned: **{xp}**"
         }
+    },
+    "character": {
+        "add": {
+            "success": "Character **{name}** added (level {level}) (ID: {id})"
+        },
+        "list": {
+            "player_not_active": "**{displayName}** is not active in the guild",
+            "empty_player": "**{displayName}** has no characters",
+            "empty_self": "You have no characters",
+            "title": "**Characters of {displayName}:**",
+            "level": "Level {level}",
+            "class": "Class {class}",
+            "rank": "Rank {rank}",
+            "count": "{count} characters"
+        },
+        "edit": {
+            "missing_changes": "You must provide a new name, level, class or rank",
+            "success": "Character modified: **{name}**, level {level}"
+        },
+        "delete": {
+            "success": "**{name}** met their end at level {level}"
+        },
+        "errors": {
+            "not_found": "Character not found",
+            "player_not_found": "Player not found",
+            "empty_name": "Character name cannot be empty",
+            "name_too_long": "Character name cannot exceed 100 characters",
+            "invalid_level": "Character level must be between 1 and {maxLevel}"
+        }
     }
 }
