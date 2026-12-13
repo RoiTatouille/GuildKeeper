@@ -1,13 +1,17 @@
 import { SlashCommandBuilder } from 'discord.js';
+import { t } from '../utils/translate.js';
 
 export default {
     data: new SlashCommandBuilder()
         .setName('r')
-        .setDescription('Lancer des dés')
+        .setDescription('Roll dice')
+        .setDescriptionLocalizations({ fr: 'Lancer des dés' })
         .addStringOption(option =>
             option
                 .setName('dice')
-                .setDescription('Notation du lancer (ex : 1d20+5, 2d6 - 2)')
+                .setNameLocalizations({ fr: 'notation' })
+                .setDescription('Dice notation (e.g. 1d20+5, 2d6 - 2)')
+                .setDescriptionLocalizations({ fr: 'Notation du lancer (ex : 1d20+5, 2d6 - 2)' })
                 .setRequired(true)
         ),
 
@@ -17,7 +21,7 @@ export default {
 
         if (!match) {
             await interaction.reply({
-                content: 'Notation invalide. Exemples : `1d20`, `1d20+5`, `2d6 - 2`',
+                content: t('roll.errors.invalid_notation'),
                 ephemeral: true
             });
             return;
@@ -29,7 +33,7 @@ export default {
 
         if (diceCount < 1 || diceCount > 100) {
             await interaction.reply({
-                content: 'Le nombre de dés doit être compris entre 1 et 100',
+                content: t('roll.errors.invalid_dice_count'),
                 ephemeral: true
             });
             return;
@@ -37,7 +41,7 @@ export default {
 
         if (diceFaces < 2 || diceFaces > 100) {
             await interaction.reply({
-                content: 'Le nombre de faces doit être compris entre 2 et 100',
+                content: t('roll.errors.invalid_dice_faces'),
                 ephemeral: true
             });
             return;
@@ -59,11 +63,18 @@ export default {
 
         await interaction.reply({
             content: [
-                `**${interaction.user.displayName} lance ${expression}**`,
+                t('roll.result.title', {
+                    username: interaction.user.displayName,
+                    expression
+                }),
                 '',
-                `Résultats : ${results.map((result, index) => `\`${result}\``).join(' + ')}`,
-                modifierText ? `Modificateur : ${modifierText}` : null,
-                `**Total : ${finalTotal}**`
+                t('roll.result.results', {
+                    results: results.map(result => `\`${result}\``).join(' + ')
+                }),
+                modifierText
+                    ? t('roll.result.modifier', { modifier: modifierText })
+                    : null,
+                t('roll.result.total', { total: finalTotal })
             ].filter(Boolean).join('\n')
         });
     }

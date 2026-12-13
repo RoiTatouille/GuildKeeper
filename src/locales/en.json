@@ -249,5 +249,18 @@
             "post_not_found": "The Discord post for this quest could not be found",
             "delete_failed": "Unable to delete the passive quest from the database"
         }
+    },
+    "roll": {
+        "errors": {
+            "invalid_notation": "Invalid notation. Examples: `1d20`, `1d20+5`, `2d6 - 2`",
+            "invalid_dice_count": "The number of dice must be between 1 and 100",
+            "invalid_dice_faces": "The number of faces must be between 2 and 100"
+        },
+        "result": {
+            "title": "**{username} rolls {expression}**",
+            "results": "Results: {results}",
+            "modifier": "Modifier: {modifier}",
+            "total": "**Total: {total}**"
+        }
     }
 }

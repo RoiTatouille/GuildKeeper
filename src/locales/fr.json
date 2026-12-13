@@ -248,5 +248,18 @@
             "post_not_found": "Le post Discord de cette quête est introuvable",
             "delete_failed": "Impossible de supprimer la quête passive de la base de données"
         }
+    },
+    "roll": {
+        "errors": {
+            "invalid_notation": "Notation invalide. Exemples : `1d20`, `1d20+5`, `2d6 - 2`",
+            "invalid_dice_count": "Le nombre de dés doit être compris entre 1 et 100",
+            "invalid_dice_faces": "Le nombre de faces doit être compris entre 2 et 100"
+        },
+        "result": {
+            "title": "**{username} lance {expression}**",
+            "results": "Résultats : {results}",
+            "modifier": "Modificateur : {modifier}",
+            "total": "**Total : {total}**"
+        }
     }
 }
