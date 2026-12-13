@@ -118,5 +118,81 @@
             "name_too_long": "Le nom du personnage ne peut pas dépasser 100 caractères",
             "invalid_level": "Le niveau du personnage doit être compris entre 1 et {maxLevel}"
         }
+    },
+    "quest": {
+        "create": {
+            "success": "**Quête créée : {title}**"
+        },
+        "edit": {
+            "success": "Quête **{title}** (#{id}) modifiée"
+        },
+        "cancel": {
+            "success": "Quête #{id} annulée"
+        },
+        "list": {
+            "empty": "Aucune quête sur ce serveur"
+        },
+        "details": {
+            "id": "Identifiant : {id}",
+            "xp": "Récompense : {xp} XP",
+            "min_level": "Niveau minimum : {level}",
+            "players": "Joueurs : {min} - {max}",
+            "status": "Statut : {status}",
+            "requirements": "Prérequis : {requirements}",
+            "description": "Description : {description}",
+            "none": "Aucun"
+        },
+        "status": {
+            "open": "Disponible",
+            "reserved": "Réservée",
+            "completed": "Terminée",
+            "cancelled": "Annulée"
+        },
+        "clean": {
+            "empty": "Aucun post à nettoyer",
+            "confirm": "Confirmer",
+            "cancel": "Annuler",
+            "title": "**Nettoyage des anciens posts de quêtes**",
+            "preview": {
+                "total": "Posts concernés : **{total}**",
+                "completed": "Quêtes terminées : **{count}**",
+                "cancelled": "Quêtes annulées : **{count}**"
+            },
+            "warning": "Cette suppression est irréversible !",
+            "ask_confirmation": "Confirmer le nettoyage ?",
+            "expired": "Confirmation expirée",
+            "cancelled": "Nettoyage annulé",
+            "in_progress": "Nettoyage en cours...",
+            "success": {
+                "title": "**Nettoyage terminé**",
+                "deleted": "Posts supprimés : **{count}**",
+                "failed": "Échecs : **{count}**",
+                "failure_details": "Quêtes concernées :\n{details}"
+            }
+        },
+        "post": {
+            "requirements": "Prérequis :",
+            "min_level": "Niveau minimum :",
+            "players": "Joueurs :",
+            "reward": "Récompense :"
+        },
+        "errors": {
+            "invalid_id": "Identifiant de quête invalide",
+            "invalid_title": "Le titre doit contenir entre 1 et 100 caractères",
+            "invalid_description": "La description doit contenir entre 1 et 4000 caractères",
+            "requirements_too_long": "Les prérequis ne peuvent pas dépasser 1000 caractères",
+            "content_too_long": "Le contenu de la quête dépasse la limite de 2000 caractères",
+            "invalid_xp": "La récompense en XP est invalide",
+            "invalid_min_level": "Le niveau minimum doit être supérieur ou égal à 1",
+            "invalid_max_players": "Le nombre maximum de joueurs doit être supérieur ou égal à 1",
+            "invalid_min_players": "Le nombre minimum de joueurs doit être supérieur ou égal à 1",
+            "min_players_exceeds_max": "Le nombre minimum de joueurs dépasse le maximum",
+            "channel_not_configured": "Aucun salon de quêtes n'est configuré",
+            "publish_failed": "Impossible de publier la quête",
+            "not_found": "Cette quête n'existe pas",
+            "not_open": "Cette quête n'est pas ouverte",
+            "post_not_found": "Impossible de retrouver le post Discord de cette quête",
+            "save_post_failed": "Impossible d'enregistrer le post Discord"
+        }
     }
 }

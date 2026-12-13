@@ -1,12 +1,14 @@
+import { t } from './translate.js';
+
 export function formatQuestContent(quest) {
     return [
         quest.description,
         quest.requirements
-            ? `**Prérequis :**\n${quest.requirements}`
+            ? `**${t('quest.post.requirements')}**\n${quest.requirements}`
             : null,
-        `**Niveau minimum :** ${quest.minLevel}`,
-        `**Joueurs :** ${quest.minPlayers} - ${quest.maxPlayers}`,
-        `**Récompense :** ${quest.xpReward} XP`
+        `**${t('quest.post.min_level')}** ${quest.minLevel}`,
+        `**${t('quest.post.players')}** ${quest.minPlayers} - ${quest.maxPlayers}`,
+        `**${t('quest.post.reward')}** ${quest.xpReward} XP`
     ].filter(Boolean).join('\n\n');
 }
 

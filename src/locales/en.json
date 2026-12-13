@@ -119,5 +119,81 @@
             "name_too_long": "Character name cannot exceed 100 characters",
             "invalid_level": "Character level must be between 1 and {maxLevel}"
         }
+    },
+    "quest": {
+        "create": {
+            "success": "**Quest created: {title}**"
+        },
+        "edit": {
+            "success": "Quest **{title}** (#{id}) updated"
+        },
+        "cancel": {
+            "success": "Quest #{id} cancelled"
+        },
+        "list": {
+            "empty": "There are no quests on this server"
+        },
+        "details": {
+            "id": "ID: {id}",
+            "xp": "XP reward: {xp}",
+            "min_level": "Minimum level: {level}",
+            "players": "Players: {min} - {max}",
+            "status": "Status: {status}",
+            "requirements": "Requirements: {requirements}",
+            "description": "Description: {description}",
+            "none": "None"
+        },
+        "status": {
+            "open": "Available",
+            "reserved": "Reserved",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "clean": {
+            "empty": "There are no posts to clean up",
+            "confirm": "Confirm",
+            "cancel": "Cancel",
+            "title": "**Clean up old quest posts**",
+            "preview": {
+                "total": "Posts concerned: **{total}**",
+                "completed": "Completed quests: **{count}**",
+                "cancelled": "Cancelled quests: **{count}**"
+            },
+            "warning": "This deletion is irreversible!",
+            "ask_confirmation": "Confirm cleanup?",
+            "expired": "Confirmation expired",
+            "cancelled": "Cleanup cancelled",
+            "in_progress": "Cleanup in progress...",
+            "success": {
+                "title": "**Cleanup completed**",
+                "deleted": "Posts deleted: **{count}**",
+                "failed": "Failures: **{count}**",
+                "failure_details": "Failed quests:\n{details}"
+            }
+        },
+        "post": {
+            "requirements": "Requirements:",
+            "min_level": "Minimum level:",
+            "players": "Players:",
+            "reward": "Reward:"
+        },
+        "errors": {
+            "invalid_id": "Invalid quest ID",
+            "invalid_title": "The title must contain between 1 and 100 characters",
+            "invalid_description": "The description must contain between 1 and 4000 characters",
+            "requirements_too_long": "Requirements cannot exceed 1000 characters",
+            "content_too_long": "Quest content exceeds the 2000 character limit",
+            "invalid_xp": "Invalid XP reward",
+            "invalid_min_level": "Minimum level must be at least 1",
+            "invalid_max_players": "Maximum number of players must be at least 1",
+            "invalid_min_players": "Minimum number of players must be at least 1",
+            "min_players_exceeds_max": "Minimum number of players exceeds the maximum",
+            "channel_not_configured": "No quest channel is configured",
+            "publish_failed": "Unable to publish the quest",
+            "not_found": "This quest does not exist",
+            "not_open": "This quest is not open",
+            "post_not_found": "Unable to find this quest's Discord post",
+            "save_post_failed": "Unable to save the Discord post"
+        }
     }
 }
