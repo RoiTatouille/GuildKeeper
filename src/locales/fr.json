@@ -194,5 +194,59 @@
             "post_not_found": "Impossible de retrouver le post Discord de cette quête",
             "save_post_failed": "Impossible d'enregistrer le post Discord"
         }
+    },
+    "passiveQuest": {
+        "create": {
+            "success": "**Quête passive créée : {title}**",
+            "id": "Identifiant : {id}",
+            "type": "Type : {type}",
+            "objective": "Objectif : {quantity}",
+            "reward": "Récompense : {reward}",
+            "repeatable": "Répétable",
+            "objective_type": "Objectif"
+        },
+        "edit": {
+            "success": "**Quête passive modifiée : {title}** (ID : {id})"
+        },
+        "progress": {
+            "success": "**Progression de la quête passive modifiée : {title}**",
+            "value": "Progression : {current} / {target}",
+            "completed": "La quête est maintenant terminée"
+        },
+        "delete": {
+            "success": "Quête passive **{title}** (ID : {id}) supprimée"
+        },
+        "post": {
+            "type": "Type :",
+            "repeatable": "Répétable",
+            "objective": "Objectif",
+            "progress": "Progression :",
+            "reward": "Récompense :",
+            "none": "Aucune"
+        },
+        "errors": {
+            "invalid_title": "Le titre est obligatoire",
+            "invalid_description": "La description est obligatoire",
+            "invalid_type": "Type de quête passive invalide",
+            "repeatable_quantity": "Une quête répétable ne possède pas de quantité finale",
+            "invalid_target_quantity": "La quantité finale doit être un entier supérieur à zéro",
+            "invalid_xp": "La récompense en XP doit être un entier positif ou nul",
+            "invalid_discord_id": "Identifiant Discord invalide",
+            "invalid_id": "Identifiant de quête invalide",
+            "channel_not_configured": "Le forum des quêtes passives n'est pas configuré",
+            "save_post_failed": "Impossible d'enregistrer le post Discord de la quête",
+            "not_found": "Cette quête passive est introuvable",
+            "not_open": "Cette quête passive n'est plus modifiable",
+            "target_below_progress": "La quantité finale ne peut pas être inférieure à la progression actuelle",
+            "update_failed": "Impossible de mettre à jour la quête passive",
+            "invalid_progress_increment": "La progression doit être un entier supérieur à zéro",
+            "already_closed": "Cette quête passive est déjà terminée",
+            "invalid_progress": "La progression doit être un entier positif ou nul",
+            "progress_objective_only": "La progression ne peut être modifiée que pour une quête de type Objectif",
+            "progress_exceeds_target": "La progression ne peut pas dépasser la quantité finale",
+            "progress_update_failed": "Impossible de modifier la progression de cette quête",
+            "post_not_found": "Le post Discord de cette quête est introuvable",
+            "delete_failed": "Impossible de supprimer la quête passive de la base de données"
+        }
     }
 }

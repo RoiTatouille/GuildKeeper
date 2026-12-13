@@ -195,5 +195,59 @@
             "post_not_found": "Unable to find this quest's Discord post",
             "save_post_failed": "Unable to save the Discord post"
         }
+    },
+    "passiveQuest": {
+        "create": {
+            "success": "**Passive quest created: {title}**",
+            "id": "ID: {id}",
+            "type": "Type: {type}",
+            "objective": "Objective: {quantity}",
+            "reward": "Reward: {reward}",
+            "repeatable": "Repeatable",
+            "objective_type": "Objective"
+        },
+        "edit": {
+            "success": "**Passive quest updated: {title}** (ID: {id})"
+        },
+        "progress": {
+            "success": "**Passive quest progress updated: {title}**",
+            "value": "Progress: {current} / {target}",
+            "completed": "The quest is now completed"
+        },
+        "delete": {
+            "success": "Passive quest **{title}** (ID: {id}) deleted"
+        },
+        "post": {
+            "type": "Type:",
+            "repeatable": "Repeatable",
+            "objective": "Objective",
+            "progress": "Progress:",
+            "reward": "Reward:",
+            "none": "None"
+        },
+        "errors": {
+            "invalid_title": "A title is required",
+            "invalid_description": "A description is required",
+            "invalid_type": "Invalid passive quest type",
+            "repeatable_quantity": "A repeatable quest cannot have a target quantity",
+            "invalid_target_quantity": "The target quantity must be an integer greater than zero",
+            "invalid_xp": "The XP reward must be a non-negative integer",
+            "invalid_discord_id": "Invalid Discord ID",
+            "invalid_id": "Invalid quest ID",
+            "channel_not_configured": "The passive quest forum is not configured",
+            "save_post_failed": "Unable to save the quest's Discord post",
+            "not_found": "This passive quest could not be found",
+            "not_open": "This passive quest can no longer be modified",
+            "target_below_progress": "The target quantity cannot be lower than the current progress",
+            "update_failed": "Unable to update the passive quest",
+            "invalid_progress_increment": "Progress must be an integer greater than zero",
+            "already_closed": "This passive quest is already completed",
+            "invalid_progress": "Progress must be a non-negative integer",
+            "progress_objective_only": "Progress can only be modified for Objective quests",
+            "progress_exceeds_target": "Progress cannot exceed the target quantity",
+            "progress_update_failed": "Unable to update this quest's progress",
+            "post_not_found": "The Discord post for this quest could not be found",
+            "delete_failed": "Unable to delete the passive quest from the database"
+        }
     }
 }
