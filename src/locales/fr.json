@@ -81,5 +81,13 @@
             "title": "Maîtres de guilde",
             "empty": "Aucun maître de guilde"
         }
+    },
+    "player": {
+        "not_active": "**{displayName}** n'est pas actif dans la guilde",
+        "stats": {
+            "title": "**Statistiques de {displayName}**",
+            "sessions": "Sessions jouées : **{count}**",
+            "xp": "XP accumulée : **{xp}**"
+        }
     }
 }

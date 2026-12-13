@@ -82,5 +82,13 @@
             "title": "Guild Masters",
             "empty": "No Guild Masters"
         }
+    },
+    "player": {
+        "not_active": "**{displayName}** is not active in the guild",
+        "stats": {
+            "title": "**Statistics for {displayName}**",
+            "sessions": "Sessions played: **{count}**",
+            "xp": "Total XP earned: **{xp}**"
+        }
     }
 }
