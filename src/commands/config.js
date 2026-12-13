@@ -53,6 +53,21 @@ export default {
                         .setRequired(true)
                         .setMinValue(1)
                 )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('language')
+                .setDescription('Set GuildKeeper language')
+                .addStringOption(option =>
+                    option
+                        .setName('language')
+                        .setDescription('Language used by GuildKeeper')
+                        .setRequired(true)
+                        .addChoices(
+                            { name: 'English', value: 'en' },
+                            { name: 'Français', value: 'fr' }
+                        )
+                )
         ),
 
     async execute(interaction) {
@@ -61,6 +76,7 @@ export default {
         const subcommand = interaction.options.getSubcommand();
         const channel = interaction.options.getChannel('channel');
         const maxLevel = interaction.options.getInteger('level');
+        const language = interaction.options.getString('language');
 
         try {
             switch (subcommand) {
@@ -132,6 +148,14 @@ export default {
 
                     await interaction.reply({
                         content: `Niveau maximum configuré : **${maxLevel}**`
+                    });
+                    break;
+
+                case 'language':
+                    guildService.setLanguage(interaction.guildId, language);
+
+                    await interaction.reply({
+                        content: `GuildKeeper language configured: **${language}**`
                     });
                     break;
 

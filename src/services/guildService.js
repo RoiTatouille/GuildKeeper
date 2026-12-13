@@ -1,6 +1,8 @@
 import { validateDiscordId } from '../utils/validateDiscordId.js';
 
 export function createGuildService(guildRepository) {
+    let cachedLanguage;
+
     function setActiveQuestsChannel(discordGuildId, channelId) {
         validateDiscordId(discordGuildId);
         validateDiscordId(channelId);
@@ -59,12 +61,39 @@ export function createGuildService(guildRepository) {
         return guildRepository.getMaxLevel() ?? 20;
     }
 
+    function setLanguage(discordGuildId, language) {
+        validateDiscordId(discordGuildId);
+
+        if (!['en', 'fr'].includes(language)) {
+            throw new Error('Unsupported language');
+        }
+
+        guildRepository.updateLanguage(discordGuildId, language);
+        cachedLanguage = language;
+
+        return true;
+    }
+
+    function getLanguage(discordGuildId) {
+        if (discordGuildId !== undefined) {
+            validateDiscordId(discordGuildId);
+        }
+
+        if (cachedLanguage === undefined) {
+            cachedLanguage = guildRepository.getLanguage(discordGuildId) ?? 'en';
+        }
+
+        return cachedLanguage;
+    }
+
     return {
         setActiveQuestsChannel,
         setPassiveQuestsChannel,
         setGeneralChannel,
         setMaxLevel,
         getMaxLevel,
+        setLanguage,
+        getLanguage,
         getGuild
     };
 }

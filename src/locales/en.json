@@ -1,0 +1,43 @@
+
+{
+    "common": {
+        "error": "An error occurred",
+        "success": "Operation completed successfully",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "yes": "Yes",
+        "no": "No",
+        "none": "None"
+    },
+    "permissions": {
+        "guild_master_required": "You must be a Guild Master"
+    },
+    "availability": {
+        "title": "GM availability",
+        "timezone": "Timezone: {timezone}",
+        "empty": "No active availability slots",
+        "created": "{count} availability slot(s) added!",
+        "updated": "Availability slot #{id} updated!",
+        "removed": "Availability slot #{id} deactivated",
+        "not_found": "No active availability slot #{id} found",
+        "start": "Start",
+        "end": "End",
+        "slot": "Slot #{id}",
+        "errors": {
+            "invalid_format": "Line {line}: invalid format",
+            "invalid_date": "Line {line}: invalid date or time",
+            "invalid_range": "Line {line}: the end must be after the start. Specify an end date to cross midnight",
+            "end_before_start": "The end date must be after the start date",
+            "overlap_existing": "This slot overlaps an existing availability slot",
+            "no_slots": "No availability slots provided",
+            "line_end_before_start": "Line {line}: the end date must be after the start date",
+            "line_overlap": "Line {line}: this slot overlaps an existing slot or another slot in the list",
+            "missing_new_time": "The new time range is missing",
+            "reserved_edit": "This slot already has a reserved session",
+            "overlap_edit": "This slot overlaps another availability slot",
+            "update_failed": "The slot could not be updated",
+            "invalid_slot_id": "The slot ID must be a positive integer",
+            "reserved_remove": "Cannot deactivate this slot: it is already reserved by a session"
+        }
+    }
+}

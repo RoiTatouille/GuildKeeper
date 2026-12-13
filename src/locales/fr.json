@@ -1,0 +1,42 @@
+{
+    "common": {
+        "error": "Une erreur est survenue",
+        "success": "Opération effectuée avec succès",
+        "cancel": "Annuler",
+        "confirm": "Confirmer",
+        "yes": "Oui",
+        "no": "Non",
+        "none": "Aucun"
+    },
+    "permissions": {
+        "guild_master_required": "Tu dois être GM"
+    },
+    "availability": {
+        "title": "Disponibilités du MJ",
+        "timezone": "Fuseau horaire : {timezone}",
+        "empty": "Aucun créneau de disponibilité actif",
+        "created": "{count} créneau(x) ajouté(s) !",
+        "updated": "Créneau #{id} modifié !",
+        "removed": "Le créneau #{id} a été désactivé",
+        "not_found": "Aucun créneau actif #{id} n'a été trouvé",
+        "start": "Début",
+        "end": "Fin",
+        "slot": "Créneau #{id}",
+        "errors": {
+            "invalid_format": "Ligne {line} : format invalide",
+            "invalid_date": "Ligne {line} : date ou heure invalide",
+            "invalid_range": "Ligne {line} : la fin doit être après le début. Précise une date de fin pour passer minuit",
+            "end_before_start": "La date de fin doit être après la date de début",
+            "overlap_existing": "Ce créneau chevauche une disponibilité existante",
+            "no_slots": "Aucun créneau fourni",
+            "line_end_before_start": "Ligne {line} : la date de fin doit être après la date de début",
+            "line_overlap": "Ligne {line} : ce créneau chevauche une disponibilité existante ou un autre créneau de la liste",
+            "missing_new_time": "Il manque le nouvel horaire",
+            "reserved_edit": "Une session est déjà réservée sur ce créneau",
+            "overlap_edit": "Ce créneau chevauche une autre disponibilité",
+            "update_failed": "Le créneau n'a pas pu être modifié",
+            "invalid_slot_id": "L'identifiant du créneau doit être un entier positif",
+            "reserved_remove": "Impossible de désactiver ce créneau : il est déjà réservé par une session"
+        }
+    }
+}

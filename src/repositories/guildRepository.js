@@ -9,10 +9,20 @@ export function findByDiscordId(discordGuildId) {
             passive_quests_channel_id AS passiveQuestsChannelId,
             general_channel_id AS generalChannelId,
             max_level AS maxLevel,
+            language AS language,
             created_at AS createdAt
         FROM guilds
         WHERE discord_guild_id = ?
     `).get(discordGuildId) ?? null;
+}
+
+export function updateLanguage(discordGuildId, language) {
+    db.prepare(`
+        INSERT INTO guilds (discord_guild_id, language)
+        VALUES (?, ?)
+        ON CONFLICT(discord_guild_id)
+        DO UPDATE SET language = excluded.language
+    `).run(discordGuildId, language);
 }
 
 export function updateMaxLevel(discordGuildId, maxLevel) {
@@ -57,4 +67,20 @@ export function getMaxLevel() {
         FROM guilds
         LIMIT 1
     `).get()?.maxLevel ?? 20;
+}
+
+export function getLanguage(discordGuildId) {
+    if (discordGuildId !== undefined) {
+        return db.prepare(`
+            SELECT language
+            FROM guilds
+            WHERE discord_guild_id = ?
+        `).get(discordGuildId)?.language ?? null;
+    }
+
+    return db.prepare(`
+        SELECT language
+        FROM guilds
+        LIMIT 1
+    `).get()?.language ?? null;
 }
