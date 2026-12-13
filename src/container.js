@@ -8,6 +8,7 @@ import * as sessionRepository from './repositories/sessionRepository.js';
 import * as guildMasterRepository from './repositories/guildMasterRepository.js';
 import * as passiveQuestRepository from './repositories/passiveQuestRepository.js';
 
+import { initializeTranslator } from './utils/translate.js';
 import { createAvailabilityService } from './services/availabilityService.js';
 import { createSessionService } from './services/sessionService.js';
 import { createPlayerService } from './services/playerService.js';
@@ -19,6 +20,8 @@ import { createPassiveQuestService } from './services/passiveQuestService.js';
 
 export const playerService = createPlayerService(playerRepository);
 export const guildService = createGuildService(guildRepository);
+initializeTranslator(guildService);
+
 export const characterService = createCharacterService(
     characterRepository,
     guildService
