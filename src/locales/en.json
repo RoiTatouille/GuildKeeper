@@ -39,5 +39,34 @@
             "invalid_slot_id": "The slot ID must be a positive integer",
             "reserved_remove": "Cannot deactivate this slot: it is already reserved by a session"
         }
+    },
+    "config": {
+        "quest_channel": {
+            "updated": "Active quests forum configured: {channel}"
+        },
+        "passive_quest_channel": {
+            "updated": "Passive quests forum configured: {channel}"
+        },
+        "general_channel": {
+            "updated": "Announcements channel configured: {channel}"
+        },
+        "max_level": {
+            "updated": "Maximum character level configured: **{level}**"
+        },
+        "language": {
+            "updated": "GuildKeeper language configured: **{language}**",
+            "en": "English",
+            "fr": "French"
+        },
+        "welcome": {
+            "message": "*A carefully dressed figure steps forward into the room...*\n\nGreetings, members of the guild!\n\nAllow me to introduce myself. I am the steward of this guild, and I will henceforth be responsible for ensuring its smooth operation.\n\nYou can come to me for information about the guild, to track your quests and consult the various registers.\nI will also be responsible for sharing important announcements and keeping everyone informed about guild affairs.\n\nI remain at your disposal to share my wisdom, and I wish you all an excellent day.\n\nAnd remember: talent opens doors, but panache makes you memorable!"
+        },
+        "errors": {
+            "invalid_quest_channel": "The selected channel must be a forum channel",
+            "invalid_passive_quest_channel": "The selected channel must be a forum channel",
+            "invalid_general_channel": "The selected channel must be a text channel",
+            "invalid_max_level": "The maximum level must be at least 1",
+            "invalid_language": "Unsupported language"
+        }
     }
 }

@@ -69,15 +69,7 @@ export function getMaxLevel() {
     `).get()?.maxLevel ?? 20;
 }
 
-export function getLanguage(discordGuildId) {
-    if (discordGuildId !== undefined) {
-        return db.prepare(`
-            SELECT language
-            FROM guilds
-            WHERE discord_guild_id = ?
-        `).get(discordGuildId)?.language ?? null;
-    }
-
+export function getLanguage() {
     return db.prepare(`
         SELECT language
         FROM guilds

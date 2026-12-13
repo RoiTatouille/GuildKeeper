@@ -49,7 +49,7 @@ export function createGuildService(guildRepository) {
         validateDiscordId(discordGuildId);
 
         if (!Number.isInteger(maxLevel) || maxLevel < 1) {
-            throw new Error('Le niveau maximum doit être supérieur ou égal à 1');
+            throw new Error('config.errors.invalid_max_level');
         }
 
         guildRepository.updateMaxLevel(discordGuildId, maxLevel);
@@ -65,7 +65,7 @@ export function createGuildService(guildRepository) {
         validateDiscordId(discordGuildId);
 
         if (!['en', 'fr'].includes(language)) {
-            throw new Error('Unsupported language');
+            throw new Error('config.errors.invalid_language');
         }
 
         guildRepository.updateLanguage(discordGuildId, language);
@@ -74,13 +74,9 @@ export function createGuildService(guildRepository) {
         return true;
     }
 
-    function getLanguage(discordGuildId) {
-        if (discordGuildId !== undefined) {
-            validateDiscordId(discordGuildId);
-        }
-
+    function getLanguage() {
         if (cachedLanguage === undefined) {
-            cachedLanguage = guildRepository.getLanguage(discordGuildId) ?? 'en';
+            cachedLanguage = guildRepository.getLanguage() ?? 'en';
         }
 
         return cachedLanguage;

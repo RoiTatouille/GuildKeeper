@@ -38,5 +38,34 @@
             "invalid_slot_id": "L'identifiant du créneau doit être un entier positif",
             "reserved_remove": "Impossible de désactiver ce créneau : il est déjà réservé par une session"
         }
+    },
+    "config": {
+        "quest_channel": {
+            "updated": "Forum des quêtes configuré : {channel}"
+        },
+        "passive_quest_channel": {
+            "updated": "Forum des quêtes passives configuré : {channel}"
+        },
+        "general_channel": {
+            "updated": "Salon des annonces configuré : {channel}"
+        },
+        "max_level": {
+            "updated": "Niveau maximum des personnages configuré : **{level}**"
+        },
+        "language": {
+            "updated": "Langue de GuildKeeper configurée : **{language}**",
+            "en": "Anglais",
+            "fr": "Français"
+        },
+        "welcome": {
+            "message": "*Une silhouette soigneusement vêtue s'avance au milieu de la salle...*\n\nBien le bonjour, membres de la guilde !\n\nPermettez-moi de me présenter. Je suis l'intendant de cette guilde et j'aurai désormais la charge de veiller à son bon fonctionnement.\n\nC'est auprès de moi que vous pourrez retrouver les informations relatives à la guilde, suivre vos missions et consulter les différents registres.\nJe serai également chargé de vous transmettre les annonces importantes et de tenir chacun informé de la vie de la guilde.\n\nJe me tiens à votre disposition pour vous transmettre ma sagesse et vous souhaite à tous une excellente journée.\n\nEt n'oubliez pas : le talent ouvre les portes, mais le panache fait qu'on s'en souvient !"
+        },
+        "errors": {
+            "invalid_quest_channel": "Le salon sélectionné doit être un forum",
+            "invalid_passive_quest_channel": "Le salon sélectionné doit être un forum",
+            "invalid_general_channel": "Le salon sélectionné doit être un salon textuel",
+            "invalid_max_level": "Le niveau maximum doit être supérieur ou égal à 1",
+            "invalid_language": "Langue non prise en charge"
+        }
     }
 }
