@@ -1,9 +1,6 @@
 import { validateDiscordId } from '../utils/validateDiscordId.js';
 
 export function createPlayerService(playerRepository) {
-    /**
-     * Retrieves an existing player or creates one.
-     */
     function getOrCreatePlayer(discordGuildId, discordUserId) {
         validateDiscordId(discordGuildId, 'discordGuildId');
         validateDiscordId(discordUserId, 'discordUserId');
@@ -14,9 +11,6 @@ export function createPlayerService(playerRepository) {
         );
     }
 
-    /**
-     * Retrieves a player's statistics.
-     */
     function getPlayerStats(discordGuildId, discordUserId) {
         validateDiscordId(discordGuildId, 'discordGuildId');
         validateDiscordId(discordUserId, 'discordUserId');

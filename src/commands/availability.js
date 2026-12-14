@@ -3,14 +3,17 @@ import { SlashCommandBuilder } from 'discord.js';
 import { availabilityService } from '../container.js';
 import { splitMessages } from '../utils/splitMessages.js';
 import { requireGuildMaster } from '../utils/requireGuildMaster.js';
+import { t } from '../utils/translate.js';
 
-function parseAvailabilityLine(line, index) {
+function parseAvailabilityLine(line, index, translate) {
     const match = line.match(
         /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2})(?:h(\d{2})?)?\s*-\s*(?:(\d{2})\/(\d{2})\/(\d{4})\s+)?(\d{1,2})(?:h(\d{2})?)?$/
     );
 
     if (!match) {
-        throw new Error(`Ligne ${index + 1} : format invalide`);
+        throw new Error(translate('availability.errors.invalid_format', {
+            line: index + 1
+        }));
     }
 
     const [
@@ -47,7 +50,9 @@ function parseAvailabilityLine(line, index) {
             numericHour > 23 ||
             numericMinute > 59
         ) {
-            throw new Error(`Ligne ${index + 1} : date ou heure invalide`);
+            throw new Error(translate('availability.errors.invalid_date', {
+                line: index + 1
+            }));
         }
 
         return {
@@ -79,9 +84,9 @@ function parseAvailabilityLine(line, index) {
     );
 
     if (end.timestamp <= start.timestamp) {
-        throw new Error(
-            `Ligne ${index + 1} : la fin doit être après le début. Précise une date de fin pour passer minuit`
-        );
+        throw new Error(translate('availability.errors.invalid_range', {
+            line: index + 1
+        }));
     }
 
     return {
@@ -93,16 +98,34 @@ function parseAvailabilityLine(line, index) {
 export default {
     data: new SlashCommandBuilder()
         .setName('availability')
-        .setDescription('Gère les disponibilités du MJ.')
+        .setNameLocalizations({
+            fr: 'dispo'
+        })
+        .setDescription('Manage GM availability.')
+        .setDescriptionLocalizations({
+            fr: 'Gère les disponibilités du MJ.'
+        })
 
         .addSubcommand(subcommand =>
             subcommand
                 .setName('add')
-                .setDescription('Ajoute une ou plusieurs disponibilités')
+                .setNameLocalizations({
+                    fr: 'ajouter'
+                })
+                .setDescription('Add one or more availability slots')
+                .setDescriptionLocalizations({
+                    fr: 'Ajoute une ou plusieurs disponibilités'
+                })
                 .addStringOption(option =>
                     option
                         .setName('slots')
-                        .setDescription('Une disponibilité par ligne (ex : 12/12/2026 20h40-23h)')
+                        .setNameLocalizations({
+                            fr: 'creneaux'
+                        })
+                        .setDescription('One availability slot per line (e.g. 12/12/2026 20h40-23h)')
+                        .setDescriptionLocalizations({
+                            fr: 'Une disponibilité par ligne (ex : 12/12/2026 20h40-23h)'
+                        })
                         .setRequired(true)
                 )
         )
@@ -110,11 +133,23 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remove')
-                .setDescription('Désactive un créneau')
+                .setNameLocalizations({
+                    fr: 'retirer'
+                })
+                .setDescription('Deactivate an availability slot')
+                .setDescriptionLocalizations({
+                    fr: 'Désactive un créneau'
+                })
                 .addIntegerOption(option =>
                     option
                         .setName('id')
-                        .setDescription('Identifiant du créneau')
+                        .setNameLocalizations({
+                            fr: 'identifiant'
+                        })
+                        .setDescription('Availability slot ID')
+                        .setDescriptionLocalizations({
+                            fr: 'Identifiant du créneau'
+                        })
                         .setRequired(true)
                         .setMinValue(1)
                 )
@@ -123,18 +158,36 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('edit')
-                .setDescription('Modifie un créneau')
+                .setNameLocalizations({
+                    fr: 'modifier'
+                })
+                .setDescription('Edit an availability slot')
+                .setDescriptionLocalizations({
+                    fr: 'Modifie un créneau'
+                })
                 .addIntegerOption(option =>
                     option
                         .setName('id')
-                        .setDescription('Identifiant du créneau')
+                        .setNameLocalizations({
+                            fr: 'identifiant'
+                        })
+                        .setDescription('Availability slot ID')
+                        .setDescriptionLocalizations({
+                            fr: 'Identifiant du créneau'
+                        })
                         .setRequired(true)
                         .setMinValue(1)
                 )
                 .addStringOption(option =>
                     option
                         .setName('slot')
-                        .setDescription('Nouvelle disponibilité (ex : 12/12/2026 20h40-23h)')
+                        .setNameLocalizations({
+                            fr: 'creneau'
+                        })
+                        .setDescription('New availability slot (e.g. 12/12/2026 20h40-23h)')
+                        .setDescriptionLocalizations({
+                            fr: 'Nouvelle disponibilité (ex : 12/12/2026 20h40-23h)'
+                        })
                         .setRequired(true)
                 )
         )
@@ -142,11 +195,18 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('list')
-                .setDescription('Affiche les créneaux actifs')
+                .setNameLocalizations({
+                    fr: 'liste'
+                })
+                .setDescription('Display active availability slots')
+                .setDescriptionLocalizations({
+                    fr: 'Affiche les créneaux actifs'
+                })
         ),
 
     async execute(interaction) {
         try {
+            const translate = (key, variables) => t(key, variables);
             const subcommand = interaction.options.getSubcommand();
 
             if (['add', 'edit', 'remove'].includes(subcommand)) {
@@ -163,7 +223,7 @@ export default {
                         .filter(Boolean);
 
                     const entries = lines.map((line, index) =>
-                        parseAvailabilityLine(line, index)
+                        parseAvailabilityLine(line, index, translate)
                     );
 
                     const slots = availabilityService.addMultipleAvailability(
@@ -174,12 +234,14 @@ export default {
 
                     const messages = splitMessages(
                         slots.map(slot => [
-                            `**Créneau #${slot.id}**`,
-                            `Début : ${slot.startsAtFormatted}`,
-                            `Fin : ${slot.endsAtFormatted}`
+                            `**${translate('availability.slot', { id: slot.id })}**`,
+                            `${translate('availability.start')} : ${slot.startsAtFormatted}`,
+                            `${translate('availability.end')} : ${slot.endsAtFormatted}`
                         ].join('\n')),
                         {
-                            header: `**${slots.length} créneau(x) ajouté(s) !**\n\n`
+                            header: `**${translate('availability.created', {
+                                count: slots.length
+                            })}**\n\n`
                         }
                     );
 
@@ -202,7 +264,7 @@ export default {
                     const slotId = interaction.options.getInteger('id');
                     const input = interaction.options.getString('slot');
 
-                    const { start, end } = parseAvailabilityLine(input, 0);
+                    const { start, end } = parseAvailabilityLine(input, 0, translate);
 
                     const slot = availabilityService.editAvailability(
                         interaction.guildId,
@@ -213,7 +275,7 @@ export default {
 
                     if (!slot) {
                         await interaction.reply({
-                            content: `Aucun créneau actif #${slotId} n'a été trouvé`,
+                            content: translate('availability.not_found', { id: slotId }),
                             ephemeral: true
                         });
                         break;
@@ -221,10 +283,10 @@ export default {
 
                     await interaction.reply({
                         content: [
-                            `**Créneau #${slot.id} modifié !**`,
+                            `**${translate('availability.updated', { id: slot.id })}**`,
                             '',
-                            `Début : ${slot.startsAtFormatted}`,
-                            `Fin : ${slot.endsAtFormatted}`
+                            `${translate('availability.start')} : ${slot.startsAtFormatted}`,
+                            `${translate('availability.end')} : ${slot.endsAtFormatted}`
                         ].join('\n'),
                         ephemeral: true
                     });
@@ -242,8 +304,8 @@ export default {
 
                     await interaction.reply({
                         content: removed
-                            ? `Le créneau **#${slotId}** a été désactivé`
-                            : `Aucun créneau actif **#${slotId}** n'a été trouvé`,
+                            ? translate('availability.removed', { id: slotId })
+                            : translate('availability.not_found', { id: slotId }),
                         ephemeral: true
                     });
 
@@ -257,23 +319,25 @@ export default {
 
                     if (result.slots.length === 0) {
                         await interaction.reply({
-                            content: 'Aucun créneau de disponibilité actif',
+                            content: translate('availability.empty'),
                             ephemeral: false
                         });
                         break;
                     }
 
                     const header = [
-                        `**Disponibilités du MJ**`,
-                        `Fuseau horaire : \`${result.timezone}\``,
+                        `**${translate('availability.title')}**`,
+                        `${translate('availability.timezone', {
+                            timezone: `\`${result.timezone}\``
+                        })}`,
                         ''
                     ].join('\n');
 
                     const messages = splitMessages(
                         result.slots.map(slot => [
-                            `**Créneau #${slot.id}**`,
-                            `Début : ${slot.startsAtFormatted}`,
-                            `Fin : ${slot.endsAtFormatted}`
+                            `**${translate('availability.slot', { id: slot.id })}**`,
+                            `${translate('availability.start')} : ${slot.startsAtFormatted}`,
+                            `${translate('availability.end')} : ${slot.endsAtFormatted}`
                         ].join('\n')),
                         { header }
                     );
@@ -296,8 +360,18 @@ export default {
         } catch (error) {
             console.error('Availability command error:', error);
 
+            const message = error.message || 'common.error';
+            const match = message.match(/^(.+):(\d+)$/);
+
+            const key = match ? match[1] : message;
+            const translated = t(key, match ? { line: match[2] } : {});
+
+            const content = translated === key
+                ? t('common.error')
+                : translated;
+
             await interaction.reply({
-                content: `${error.message || 'Une erreur est survenue'}`,
+                content,
                 ephemeral: true
             });
         }

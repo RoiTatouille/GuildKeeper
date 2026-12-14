@@ -1,25 +1,44 @@
 import { SlashCommandBuilder } from 'discord.js';
+
 import { playerService } from '../container.js';
+import { t } from '../utils/translate.js';
 
 export default {
     data: new SlashCommandBuilder()
         .setName('player')
-        .setDescription('info de joueur')
-
+        .setNameLocalizations({
+            fr: 'joueur'
+        })
+        .setDescription('Player information')
+        .setDescriptionLocalizations({
+            fr: 'Informations sur un joueur'
+        })
         .addSubcommand(subcommand =>
             subcommand
                 .setName('stats')
-                .setDescription('statistiques du joueur')
+                .setNameLocalizations({
+                    fr: 'statistiques'
+                })
+                .setDescription('Show player statistics')
+                .setDescriptionLocalizations({
+                    fr: 'Afficher les statistiques du joueur'
+                })
                 .addUserOption(option =>
                     option
                         .setName('player')
-                        .setDescription('Voir les stats du joueur')
+                        .setNameLocalizations({
+                            fr: 'joueur'
+                        })
+                        .setDescription('Player whose statistics to display')
+                        .setDescriptionLocalizations({
+                            fr: 'Joueur dont afficher les statistiques'
+                        })
                         .setRequired(false)
                 )
         ),
 
     async execute(interaction) {
-          try {
+        try {
             const targetUser = interaction.options.getUser('player');
             const isPlayerRegistered = targetUser !== null;
 
@@ -38,7 +57,7 @@ export default {
 
             if (!targetPlayer) {
                 await interaction.reply({
-                    content: `**${displayName}** n'est pas actif dans la guilde`,
+                    content: t('player.not_active', { displayName }),
                     ephemeral: false
                 });
                 return;
@@ -46,17 +65,22 @@ export default {
 
             await interaction.reply({
                 content: [
-                    `**Statistiques de ${displayName}**`,
+                    t('player.stats.title', { displayName }),
                     '',
-                    `Sessions jouées : **${targetPlayer.sessionsPlayed}**`,
-                    `XP accumulée : **${targetPlayer.totalXp}**`
+                    t('player.stats.sessions', {
+                        count: targetPlayer.sessionsPlayed
+                    }),
+                    t('player.stats.xp', {
+                        xp: targetPlayer.totalXp
+                    })
                 ].join('\n'),
                 ephemeral: !isPlayerRegistered
             });
         } catch (error) {
             console.error('Player command error:', error);
+
             await interaction.reply({
-                content: 'Une erreur est survenue',
+                content: t('common.error'),
                 ephemeral: true
             });
         }

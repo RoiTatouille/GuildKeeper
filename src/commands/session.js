@@ -1,3 +1,4 @@
+import { t } from '../utils/translate.js';
 import { SlashCommandBuilder } from 'discord.js';
 import { sessionService } from '../container.js';
 import { requireGuildMaster } from '../utils/requireGuildMaster.js';
@@ -8,7 +9,7 @@ function parseParticipantIds(input) {
 
     if (mentions.length === 0 || remainingInput.length > 0) {
         return {
-            error: 'Indique les participants avec mention'
+            error: 'session.errors.participants_required'
         };
     }
 
@@ -16,39 +17,57 @@ function parseParticipantIds(input) {
 
     if (new Set(participantIds).size !== participantIds.length) {
         return {
-            error: 'Un participant est en double'
+            error: 'session.errors.duplicate_participant'
         };
     }
 
     return { participantIds };
 }
 
+function getSessionErrorMessage(error) {
+    return error.message.startsWith('session.errors.')
+        ? t(error.message, error.variables)
+        : t('common.error');
+}
+
+function formatSessionWarning(warning) {
+    return t(warning.key, warning.variables);
+}
+
 export default {
     data: new SlashCommandBuilder()
         .setName('session')
-        .setDescription('Gérer les sessions')
+        .setDescription('Manage sessions')
+        .setDescriptionLocalizations({ fr: 'Gérer les sessions' })
         .addSubcommand(subcommand =>
             subcommand
                 .setName('propose')
-                .setDescription('Réserver un créneau pour une quête')
+                .setNameLocalizations({ fr: 'proposer' })
+                .setDescription('Reserve an availability slot for a quest')
+                .setDescriptionLocalizations({ fr: 'Réserver un créneau pour une quête' })
                 .addIntegerOption(option =>
                     option
                         .setName('quest')
-                        .setDescription('Identifiant de la quête')
+                        .setNameLocalizations({ fr: 'quete' })
+                        .setDescription('Quest ID')
+                        .setDescriptionLocalizations({ fr: 'Identifiant de la quête' })
                         .setRequired(true)
                         .setMinValue(1)
                 )
                 .addIntegerOption(option =>
                     option
                         .setName('availability')
-                        .setDescription('Identifiant du créneau de disponibilité à réserver')
+                        .setNameLocalizations({ fr: 'creneau' })
+                        .setDescription('Availability slot ID to reserve')
+                        .setDescriptionLocalizations({ fr: 'Identifiant du créneau de disponibilité à réserver' })
                         .setRequired(true)
                         .setMinValue(1)
                 )
                 .addStringOption(option =>
                     option
                         .setName('participants')
-                        .setDescription('mentions participants pour inscrire')
+                        .setDescription('Participant mentions')
+                        .setDescriptionLocalizations({ fr: 'Mentions des participants à inscrire' })
                         .setRequired(true)
                         .setMaxLength(1000)
                 )
@@ -56,16 +75,21 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('list')
-                .setDescription('Afficher les sessions réservées')
+                .setNameLocalizations({ fr: 'liste' })
+                .setDescription('Display reserved sessions')
+                .setDescriptionLocalizations({ fr: 'Afficher les sessions réservées' })
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('cancel')
-                .setDescription('Annuler une session réservée')
+                .setNameLocalizations({ fr: 'annuler' })
+                .setDescription('Cancel a reserved session')
+                .setDescriptionLocalizations({ fr: 'Annuler une session réservée' })
                 .addIntegerOption(option =>
                     option
                         .setName('session')
-                        .setDescription('Identifiant de la session')
+                        .setDescription('Session ID')
+                        .setDescriptionLocalizations({ fr: 'Identifiant de la session' })
                         .setRequired(true)
                         .setMinValue(1)
                 )
@@ -73,18 +97,22 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('edit')
-                .setDescription(`Modifier les participants d'une session réservée`)
+                .setNameLocalizations({ fr: 'modifier' })
+                .setDescription('Edit the participants of a reserved session')
+                .setDescriptionLocalizations({ fr: "Modifier les participants d'une session réservée" })
                 .addIntegerOption(option =>
                     option
                         .setName('session')
-                        .setDescription('ID de la session')
+                        .setDescription('Session ID')
+                        .setDescriptionLocalizations({ fr: 'Identifiant de la session' })
                         .setRequired(true)
                         .setMinValue(1)
                 )
                 .addStringOption(option =>
                     option
                         .setName('participants')
-                        .setDescription('Liste des participants')
+                        .setDescription('List of participants')
+                        .setDescriptionLocalizations({ fr: 'Liste des participants' })
                         .setRequired(true)
                         .setMaxLength(1000)
                 )
@@ -92,19 +120,23 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('complete')
-                .setDescription('Terminer une session et attribuer les XP')
+                .setNameLocalizations({ fr: 'terminer' })
+                .setDescription('Complete a session and award XP')
+                .setDescriptionLocalizations({ fr: 'Terminer une session et attribuer les XP' })
                 .addIntegerOption(option =>
                     option
                         .setName('session')
-                        .setDescription('Identifiant de la session')
+                        .setDescription('Session ID')
+                        .setDescriptionLocalizations({ fr: 'Identifiant de la session' })
                         .setRequired(true)
                         .setMinValue(1)
                 )
                 .addStringOption(option =>
                     option
                         .setName('deaths')
-                        .setDescription('Décès au format @Joueur: Personnage; @Joueur: Personnage')
-                        .setRequired(false)
+                        .setNameLocalizations({ fr: 'deces' })
+                        .setDescription('Deaths in the format @Player: Character; @Player: Character')
+                        .setDescriptionLocalizations({ fr: 'Décès au format @Joueur: Personnage ; @Joueur: Personnage' })
                         .setMaxLength(1000)
                 )
         ),
@@ -126,7 +158,7 @@ export default {
 
                 if (error) {
                     return interaction.reply({
-                        content: error,
+                        content: t(error),
                         ephemeral: true
                     });
                 }
@@ -148,26 +180,42 @@ export default {
                         .join(', ');
 
                     let message = [
-                        `**#${reservation.id} - Session réservée : ${reservation.questTitle}**`,
-                        `Créneau : <t:${startsAt}:F> → <t:${endsAt}:t>`,
-                        `MJ : <@${reservation.gameMasterDiscordId}>`,
-                        `Participants : ${participantMentions}`
+                        t('session.propose.title', {
+                            id: reservation.id,
+                            questTitle: reservation.questTitle
+                        }),
+                        t('session.fields.slot', {
+                            startsAt,
+                            endsAt
+                        }),
+                        t('session.fields.game_master', {
+                            mention: `<@${reservation.gameMasterDiscordId}>`
+                        }),
+                        t('session.fields.participants', {
+                            participants: participantMentions
+                        })
                     ].join('\n');
 
                     if (reservation.warnings.length > 0) {
-                        message += '\n\n**Attention aux personnages sous le niveau requis**';
+                        message += `\n\n${t('session.propose.level_warning')}`;
 
                         for (const warning of reservation.warnings) {
                             const characters = warning.characters
-                                .map(character => `${character.name} (niveau ${character.level})`)
+                                .map(character => t('session.propose.character_level', {
+                                    name: character.name,
+                                    level: character.level
+                                }))
                                 .join(', ');
 
-                            message += `\n<@${warning.discordUserId}> : ${characters}`;
+                            message += `\n${t('session.propose.player_warning', {
+                                mention: `<@${warning.discordUserId}>`,
+                                characters
+                            })}`;
                         }
                     }
 
                     if (reservation.discordWarning) {
-                        message += `\n\n${reservation.discordWarning}`;
+                        message += `\n\n${formatSessionWarning(reservation.discordWarning)}`;
                     }
 
                     await interaction.reply({
@@ -178,7 +226,7 @@ export default {
                     });
                 } catch (error) {
                     await interaction.reply({
-                        content: error.message,
+                        content: getSessionErrorMessage(error),
                         ephemeral: true
                     });
                 }
@@ -193,7 +241,7 @@ export default {
 
                     if (sessions.length === 0) {
                         return interaction.reply({
-                            content: 'Aucune session réservée',
+                            content: t('session.list.empty'),
                             ephemeral: true
                         });
                     }
@@ -207,19 +255,29 @@ export default {
                             .join(', ');
 
                         return [
-                            `**#${session.id} - ${session.questTitle}**`,
-                            `Date : <t:${startsAt}:F> → <t:${endsAt}:t>`,
-                            `MJ : <@${session.gameMasterDiscordId}>`,
-                            `Participants : ${participants}`
+                            t('session.list.title', {
+                                id: session.id,
+                                questTitle: session.questTitle
+                            }),
+                            t('session.fields.date', {
+                                startsAt,
+                                endsAt
+                            }),
+                            t('session.fields.game_master', {
+                                mention: `<@${session.gameMasterDiscordId}>`
+                            }),
+                            t('session.fields.participants', {
+                                participants
+                            })
                         ].join('\n');
                     });
 
                     await interaction.reply({
-                        content: `**Sessions réservées :**\n\n${sessionList.join('\n\n')}`
+                        content: `${t('session.list.heading')}\n\n${sessionList.join('\n\n')}`
                     });
                 } catch (error) {
                     await interaction.reply({
-                        content: error.message,
+                        content: getSessionErrorMessage(error),
                         ephemeral: true
                     });
                 }
@@ -235,10 +293,13 @@ export default {
                         sessionId
                     );
 
-                    let message = `Session #${cancellation.id} annulée : ${cancellation.questTitle}`;
+                    let message = t('session.cancel.success', {
+                        id: cancellation.id,
+                        questTitle: cancellation.questTitle
+                    });
 
                     if (cancellation.discordWarning) {
-                        message += `\n\n${cancellation.discordWarning}`;
+                        message += `\n\n${formatSessionWarning(cancellation.discordWarning)}`;
                     }
 
                     await interaction.reply({
@@ -246,7 +307,7 @@ export default {
                     });
                 } catch (error) {
                     await interaction.reply({
-                        content: error.message,
+                        content: getSessionErrorMessage(error),
                         ephemeral: true
                     });
                 }
@@ -261,7 +322,7 @@ export default {
 
                 if (error) {
                     return interaction.reply({
-                        content: error,
+                        content: t(error),
                         ephemeral: true
                     });
                 }
@@ -279,17 +340,20 @@ export default {
                                 const member = await interaction.guild.members.fetch(id);
                                 return member.displayName;
                             } catch {
-                                return 'Membre introuvable';
+                                return t('session.edit.member_not_found');
                             }
                         })
                     );
 
                     await interaction.reply({
-                        content: `Les aventuriers de cette quête #${result.id} sont désormais : ${participantNames.join(', ')}`
+                        content: t('session.edit.success', {
+                            id: result.id,
+                            participants: participantNames.join(', ')
+                        })
                     });
                 } catch (error) {
                     await interaction.reply({
-                        content: error.message,
+                        content: getSessionErrorMessage(error),
                         ephemeral: true
                     });
                 }
@@ -310,14 +374,25 @@ export default {
                     );
 
                     let message = [
-                        `**Session #${completion.id} terminée : ${completion.questTitle}**`,
-                        `XP attribués : **${completion.xpAmount} XP** par participant`,
-                        `Participants récompensés : **${completion.participants.length}**`,
-                        `Décès enregistrés : **${completion.deaths.length}**`
+                        t('session.complete.title', {
+                            id: completion.id,
+                            questTitle: completion.questTitle
+                        }),
+                        t('session.complete.xp', {
+                            amount: completion.xpAmount
+                        }),
+                        t('session.complete.participants', {
+                            count: completion.participants.length
+                        }),
+                        t('session.complete.deaths', {
+                            count: completion.deaths.length
+                        })
                     ].join('\n');
 
                     if (completion.warnings.length > 0) {
-                        message += `\n\n**Avertissements :**\n${completion.warnings.join('\n')}`;
+                        message += `\n\n${t('session.complete.warnings')}\n${completion.warnings
+                            .map(formatSessionWarning)
+                            .join('\n')}`;
                     }
 
                     await interaction.editReply({
@@ -328,7 +403,7 @@ export default {
 
                     try {
                         const response = {
-                            content: 'Une erreur est survenue',
+                            content: getSessionErrorMessage(error),
                             ephemeral: true
                         };
 

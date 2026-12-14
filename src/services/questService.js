@@ -8,7 +8,7 @@ export function createQuestService(
 ) {
     function validateQuestId(questId) {
         if (!Number.isSafeInteger(questId) || questId <= 0) {
-            throw new Error('Identifiant de quête invalide');
+            throw new Error('quest.errors.invalid_id');
         }
     }
 
@@ -22,7 +22,7 @@ export function createQuestService(
         maxPlayers
     }) {
         if (typeof title !== 'string' || !title.trim() || title.trim().length > 100) {
-            throw new Error('Le titre doit contenir entre 1 et 100 caractères');
+            throw new Error('quest.errors.invalid_title');
         }
 
         if (
@@ -30,7 +30,7 @@ export function createQuestService(
             !description.trim() ||
             description.trim().length > 4000
         ) {
-            throw new Error('La description doit contenir entre 1 et 4000 caractères');
+            throw new Error('quest.errors.invalid_description');
         }
 
         if (
@@ -38,7 +38,7 @@ export function createQuestService(
             requirements !== undefined &&
             (typeof requirements !== 'string' || requirements.trim().length > 1000)
         ) {
-            throw new Error('Les prérequis ne peuvent pas dépasser 1000 caractères');
+            throw new Error('quest.errors.requirements_too_long');
         }
 
         if (formatQuestContent({
@@ -49,26 +49,27 @@ export function createQuestService(
             maxPlayers,
             xpReward
         }).length > 2000) {
-            throw new Error('Le contenu de la quête dépasse la limite de 2000 caracteres');
+            throw new Error('quest.errors.content_too_long');
         }
 
         if (!Number.isSafeInteger(xpReward) || xpReward < 0) {
-            throw new Error('XP erroné');
+            throw new Error('quest.errors.invalid_xp');
         }
 
         if (!Number.isSafeInteger(minLevel) || minLevel < 1) {
-            throw new Error('Le niveau minimum doit être >= 1');
+            throw new Error('quest.errors.invalid_min_level');
         }
 
         if (!Number.isSafeInteger(maxPlayers) || maxPlayers < 1) {
-            throw new Error('nombre maximum de joueurs doit être >= 1');
+            throw new Error('quest.errors.invalid_max_players');
         }
 
         if (!Number.isSafeInteger(minPlayers) || minPlayers < 1) {
-            throw new Error('Le nombre minimum de joueurs doit être >= 1');
+            throw new Error('quest.errors.invalid_min_players');
         }
+
         if (minPlayers > maxPlayers) {
-            throw new Error('Le nombre minimum de joueurs est supérieur au maximum');
+            throw new Error('quest.errors.min_players_exceeds_max');
         }
     }
 
@@ -93,7 +94,7 @@ export function createQuestService(
 
         if (!guild?.activeQuestsChannelId) {
             questRepository.cancel(discordGuildId, quest.id);
-            throw new Error('Aucun salon de quêtes configuré');
+            throw new Error('quest.errors.channel_not_configured');
         }
 
         let discordMessageId = null;
@@ -112,7 +113,7 @@ export function createQuestService(
             );
 
             if (!saved) {
-                throw new Error('Impossible d’enregistrer le post Discord');
+                throw new Error('quest.errors.save_post_failed');
             }
 
             return questRepository.findById(discordGuildId, quest.id);
@@ -130,7 +131,7 @@ export function createQuestService(
 
             questRepository.cancel(discordGuildId, quest.id);
 
-            throw new Error(`Échec de publication de la quête : ${error.message}`);
+            throw new Error('quest.errors.publish_failed');
         }
     }
 
@@ -141,11 +142,11 @@ export function createQuestService(
         const quest = questRepository.findById(discordGuildId, questId);
 
         if (!quest) {
-            throw new Error(`Cette quête n'existe pas`);
+            throw new Error('quest.errors.not_found');
         }
 
         if (quest.status !== 'OPEN') {
-            throw new Error('Seules les quêtes ouvertes peuvent être modifier');
+            throw new Error('quest.errors.not_open');
         }
 
         const updatedData = {
@@ -163,7 +164,7 @@ export function createQuestService(
         const guild = guildRepository.findByDiscordId(discordGuildId);
 
         if (!guild?.activeQuestsChannelId || !quest.discordMessageId) {
-            throw new Error('Impossible de retrouver le post Discord de cette quête');
+            throw new Error('quest.errors.post_not_found');
         }
 
         const normalizedData = {
@@ -205,17 +206,17 @@ export function createQuestService(
         const quest = questRepository.findById(discordGuildId, questId);
 
         if (!quest) {
-            throw new Error(`Cette quête n'existe pas`);
+            throw new Error('quest.errors.not_found');
         }
 
         if (quest.status !== 'OPEN') {
-            throw new Error(`je ne peux l'annuler`);
+            throw new Error('quest.errors.not_open');
         }
 
         const guild = guildRepository.findByDiscordId(discordGuildId);
 
         if (!guild?.activeQuestsChannelId || !quest.discordMessageId) {
-            throw new Error('Impossible de retrouver le post');
+            throw new Error('quest.errors.post_not_found');
         }
 
         await questPublisher.cancelQuestPost(
@@ -252,7 +253,7 @@ export function createQuestService(
         const guild = guildRepository.findByDiscordId(discordGuildId);
 
         if (!guild?.activeQuestsChannelId) {
-            throw new Error('Aucun salon de quêtes configuré');
+            throw new Error('quest.errors.channel_not_configured');
         }
 
         const quests = questRepository.findAllEligibleForCleanup(discordGuildId);

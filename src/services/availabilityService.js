@@ -15,13 +15,13 @@ export function createAvailabilityService(availabilityRepository) {
         const endsAt = localDateTimeToUtc(end, timezone);
 
         if (Date.parse(startsAt) >= Date.parse(endsAt)) {
-            throw new Error('La date de fin doit être après le début');
+            throw new Error('availability.errors.end_before_start');
         }
 
         const existingSlots = availabilityRepository.findActiveByGuild(discordGuildId);
 
         if (hasOverlap(existingSlots, startsAt, endsAt)) {
-            throw new Error('Ce créneau chevauche une disponibilité existante');
+            throw new Error('availability.errors.overlap_existing');
         }
 
         const slot = availabilityRepository.create(
@@ -34,12 +34,12 @@ export function createAvailabilityService(availabilityRepository) {
         return formatSlot(slot, timezone);
     }
 
-   function addMultipleAvailability(discordGuildId, entries, createdByDiscordId) {
+    function addMultipleAvailability(discordGuildId, entries, createdByDiscordId) {
         validateDiscordId(discordGuildId, 'discordGuildId');
         validateDiscordId(createdByDiscordId, 'createdByDiscordId');
 
         if (!Array.isArray(entries) || entries.length === 0) {
-            throw new Error('Aucun créneau fourni');
+            throw new Error('availability.errors.no_slots');
         }
 
         const timezone = availabilityRepository.getTimezone(discordGuildId);
@@ -50,7 +50,9 @@ export function createAvailabilityService(availabilityRepository) {
             const endsAt = localDateTimeToUtc(entry.end, timezone);
 
             if (Date.parse(startsAt) >= Date.parse(endsAt)) {
-                throw new Error(`Ligne ${index + 1} : la date de fin doit être après le début`);
+                throw new Error(
+                    `availability.errors.line_end_before_start:${index + 1}`
+                );
             }
 
             return { startsAt, endsAt };
@@ -63,7 +65,9 @@ export function createAvailabilityService(availabilityRepository) {
             ];
 
             if (hasOverlap(otherSlots, newSlots[i].startsAt, newSlots[i].endsAt)) {
-                throw new Error(`Ligne ${i + 1} : ce créneau chevauche une disponibilité existante ou un autre créneau de la liste`);
+                throw new Error(
+                    `availability.errors.line_overlap:${i + 1}`
+                );
             }
         }
 
@@ -81,7 +85,7 @@ export function createAvailabilityService(availabilityRepository) {
         validateSlotId(slotId);
 
         if (start === undefined && end === undefined) {
-            throw new Error('Il manque la nouvelle horraire');
+            throw new Error('availability.errors.missing_new_time');
         }
 
         const currentSlot = availabilityRepository.findActiveById(
@@ -92,9 +96,7 @@ export function createAvailabilityService(availabilityRepository) {
         if (!currentSlot) return null;
 
         if (availabilityRepository.isReserved(slotId)) {
-            throw new Error(
-                'Il y à déjà un session réservé sur ce crenneau'
-            );
+            throw new Error('availability.errors.reserved_edit');
         }
 
         const timezone = availabilityRepository.getTimezone(discordGuildId);
@@ -108,7 +110,7 @@ export function createAvailabilityService(availabilityRepository) {
             : localDateTimeToUtc(end, timezone);
 
         if (Date.parse(startsAt) >= Date.parse(endsAt)) {
-            throw new Error('La date de fin doit être après la date de début');
+            throw new Error('availability.errors.end_before_start');
         }
 
         const otherSlots = availabilityRepository
@@ -116,7 +118,7 @@ export function createAvailabilityService(availabilityRepository) {
             .filter(slot => slot.id !== slotId);
 
         if (hasOverlap(otherSlots, startsAt, endsAt)) {
-            throw new Error('Ce créneau chevauche une autre session');
+            throw new Error('availability.errors.overlap_edit');
         }
 
         const updatedSlot = availabilityRepository.update(
@@ -127,7 +129,7 @@ export function createAvailabilityService(availabilityRepository) {
         );
 
         if (!updatedSlot) {
-            throw new Error(`Le créneau n'a pas pu être modifié`);
+            throw new Error('availability.errors.update_failed');
         }
 
         return formatSlot(updatedSlot, timezone);
@@ -137,7 +139,7 @@ export function createAvailabilityService(availabilityRepository) {
         validateDiscordId(discordGuildId, 'discordGuildId');
 
         if (!Number.isSafeInteger(slotId) || slotId < 1) {
-            throw new TypeError('slotId doit être un entier positif');
+            throw new TypeError('availability.errors.invalid_slot_id');
         }
 
         const slot = availabilityRepository.findActiveById(
@@ -148,9 +150,7 @@ export function createAvailabilityService(availabilityRepository) {
         if (!slot) return false;
 
         if (availabilityRepository.isReserved(slotId)) {
-            throw new Error(
-                'Impossible de désactiver ce créneau : il est déjà réservé par une session.'
-            );
+            throw new Error('availability.errors.reserved_remove');
         }
 
         return availabilityRepository.deactivate(discordGuildId, slotId);
@@ -174,7 +174,7 @@ export function createAvailabilityService(availabilityRepository) {
 
     function validateSlotId(slotId) {
         if (!Number.isSafeInteger(slotId) || slotId < 1) {
-            throw new TypeError('slotId doit être un entier positif.');
+            throw new TypeError('availability.errors.invalid_slot_id');
         }
     }
 

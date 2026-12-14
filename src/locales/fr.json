@@ -1,0 +1,451 @@
+{
+    "common": {
+        "error": "Une erreur est survenue",
+        "success": "Opération effectuée avec succès",
+        "cancel": "Annuler",
+        "confirm": "Confirmer",
+        "yes": "Oui",
+        "no": "Non",
+        "none": "Aucun"
+    },
+    "permissions": {
+        "guild_master_required": "Tu dois être GM"
+    },
+    "availability": {
+        "title": "Disponibilités du MJ",
+        "timezone": "Fuseau horaire : {timezone}",
+        "empty": "Aucun créneau de disponibilité actif",
+        "created": "{count} créneau(x) ajouté(s) !",
+        "updated": "Créneau #{id} modifié !",
+        "removed": "Le créneau #{id} a été désactivé",
+        "not_found": "Aucun créneau actif #{id} n'a été trouvé",
+        "start": "Début",
+        "end": "Fin",
+        "slot": "Créneau #{id}",
+        "errors": {
+            "invalid_format": "Ligne {line} : format invalide",
+            "invalid_date": "Ligne {line} : date ou heure invalide",
+            "invalid_range": "Ligne {line} : la fin doit être après le début. Précise une date de fin pour passer minuit",
+            "end_before_start": "La date de fin doit être après la date de début",
+            "overlap_existing": "Ce créneau chevauche une disponibilité existante",
+            "no_slots": "Aucun créneau fourni",
+            "line_end_before_start": "Ligne {line} : la date de fin doit être après la date de début",
+            "line_overlap": "Ligne {line} : ce créneau chevauche une disponibilité existante ou un autre créneau de la liste",
+            "missing_new_time": "Il manque le nouvel horaire",
+            "reserved_edit": "Une session est déjà réservée sur ce créneau",
+            "overlap_edit": "Ce créneau chevauche une autre disponibilité",
+            "update_failed": "Le créneau n'a pas pu être modifié",
+            "invalid_slot_id": "L'identifiant du créneau doit être un entier positif",
+            "reserved_remove": "Impossible de désactiver ce créneau : il est déjà réservé par une session"
+        }
+    },
+    "config": {
+        "quest_channel": {
+            "updated": "Forum des quêtes configuré : {channel}"
+        },
+        "passive_quest_channel": {
+            "updated": "Forum des quêtes passives configuré : {channel}"
+        },
+        "general_channel": {
+            "updated": "Salon des annonces configuré : {channel}"
+        },
+        "max_level": {
+            "updated": "Niveau maximum des personnages configuré : **{level}**"
+        },
+        "language": {
+            "updated": "Langue de GuildKeeper configurée : **{language}**",
+            "en": "Anglais",
+            "fr": "Français"
+        },
+        "welcome": {
+            "message": "*Une silhouette soigneusement vêtue s'avance au milieu de la salle...*\n\nBien le bonjour, membres de la guilde !\n\nPermettez-moi de me présenter. Je suis l'intendant de cette guilde et j'aurai désormais la charge de veiller à son bon fonctionnement.\n\nC'est auprès de moi que vous pourrez retrouver les informations relatives à la guilde, suivre vos missions et consulter les différents registres.\nJe serai également chargé de vous transmettre les annonces importantes et de tenir chacun informé de la vie de la guilde.\n\nJe me tiens à votre disposition pour vous transmettre ma sagesse et vous souhaite à tous une excellente journée.\n\nEt n'oubliez pas : le talent ouvre les portes, mais le panache fait qu'on s'en souvient !"
+        },
+        "errors": {
+            "invalid_quest_channel": "Le salon sélectionné doit être un forum",
+            "invalid_passive_quest_channel": "Le salon sélectionné doit être un forum",
+            "invalid_general_channel": "Le salon sélectionné doit être un salon textuel",
+            "invalid_max_level": "Le niveau maximum doit être supérieur ou égal à 1",
+            "invalid_language": "Langue non prise en charge"
+        }
+    },
+    "guildmaster": {
+        "add": {
+            "success": "{user} est maintenant maître de guilde",
+            "already_exists": "{user} est déjà maître de guilde"
+        },
+        "remove": {
+            "success": "{user} n'est plus maître de guilde",
+            "not_found": "{user} n'était pas maître de guilde"
+        },
+        "list": {
+            "title": "Maîtres de guilde",
+            "empty": "Aucun maître de guilde"
+        }
+    },
+    "player": {
+        "not_active": "**{displayName}** n'est pas actif dans la guilde",
+        "stats": {
+            "title": "**Statistiques de {displayName}**",
+            "sessions": "Sessions jouées : **{count}**",
+            "xp": "XP accumulée : **{xp}**"
+        }
+    },
+    "character": {
+        "add": {
+            "success": "Personnage **{name}** ajouté (niveau {level}) (ID : {id})"
+        },
+        "list": {
+            "player_not_active": "**{displayName}** n'est pas actif dans la guilde",
+            "empty_player": "**{displayName}** n'a aucun personnage",
+            "empty_self": "Tu n'as aucun personnage",
+            "title": "**Personnages de {displayName} :**",
+            "level": "Niveau {level}",
+            "class": "Classe {class}",
+            "rank": "Rang {rank}",
+            "count": "{count} personnage(s)"
+        },
+        "edit": {
+            "missing_changes": "Tu dois fournir un nouveau nom, niveau, classe ou rang",
+            "success": "Personnage modifié : **{name}**, niveau {level}"
+        },
+        "delete": {
+            "success": "**{name}** a rendu l'âme au niveau {level}"
+        },
+        "errors": {
+            "not_found": "Personnage introuvable",
+            "player_not_found": "Joueur introuvable",
+            "empty_name": "Le nom du personnage ne peut pas être vide",
+            "name_too_long": "Le nom du personnage ne peut pas dépasser 100 caractères",
+            "invalid_level": "Le niveau du personnage doit être compris entre 1 et {maxLevel}"
+        }
+    },
+    "quest": {
+        "create": {
+            "success": "**Quête créée : {title}**"
+        },
+        "edit": {
+            "success": "Quête **{title}** (#{id}) modifiée"
+        },
+        "cancel": {
+            "success": "Quête #{id} annulée"
+        },
+        "list": {
+            "empty": "Aucune quête sur ce serveur"
+        },
+        "details": {
+            "id": "Identifiant : {id}",
+            "xp": "Récompense : {xp} XP",
+            "min_level": "Niveau minimum : {level}",
+            "players": "Joueurs : {min} - {max}",
+            "status": "Statut : {status}",
+            "requirements": "Prérequis : {requirements}",
+            "description": "Description : {description}",
+            "none": "Aucun"
+        },
+        "status": {
+            "open": "Disponible",
+            "reserved": "Réservée",
+            "completed": "Terminée",
+            "cancelled": "Annulée"
+        },
+        "clean": {
+            "empty": "Aucun post à nettoyer",
+            "confirm": "Confirmer",
+            "cancel": "Annuler",
+            "title": "**Nettoyage des anciens posts de quêtes**",
+            "preview": {
+                "total": "Posts concernés : **{total}**",
+                "completed": "Quêtes terminées : **{count}**",
+                "cancelled": "Quêtes annulées : **{count}**"
+            },
+            "warning": "Cette suppression est irréversible !",
+            "ask_confirmation": "Confirmer le nettoyage ?",
+            "expired": "Confirmation expirée",
+            "cancelled": "Nettoyage annulé",
+            "in_progress": "Nettoyage en cours...",
+            "success": {
+                "title": "**Nettoyage terminé**",
+                "deleted": "Posts supprimés : **{count}**",
+                "failed": "Échecs : **{count}**",
+                "failure_details": "Quêtes concernées :\n{details}"
+            }
+        },
+        "post": {
+            "requirements": "Prérequis :",
+            "min_level": "Niveau minimum :",
+            "players": "Joueurs :",
+            "reward": "Récompense :"
+        },
+        "errors": {
+            "invalid_id": "Identifiant de quête invalide",
+            "invalid_title": "Le titre doit contenir entre 1 et 100 caractères",
+            "invalid_description": "La description doit contenir entre 1 et 4000 caractères",
+            "requirements_too_long": "Les prérequis ne peuvent pas dépasser 1000 caractères",
+            "content_too_long": "Le contenu de la quête dépasse la limite de 2000 caractères",
+            "invalid_xp": "La récompense en XP est invalide",
+            "invalid_min_level": "Le niveau minimum doit être supérieur ou égal à 1",
+            "invalid_max_players": "Le nombre maximum de joueurs doit être supérieur ou égal à 1",
+            "invalid_min_players": "Le nombre minimum de joueurs doit être supérieur ou égal à 1",
+            "min_players_exceeds_max": "Le nombre minimum de joueurs dépasse le maximum",
+            "channel_not_configured": "Aucun salon de quêtes n'est configuré",
+            "publish_failed": "Impossible de publier la quête",
+            "not_found": "Cette quête n'existe pas",
+            "not_open": "Cette quête n'est pas ouverte",
+            "post_not_found": "Impossible de retrouver le post Discord de cette quête",
+            "save_post_failed": "Impossible d'enregistrer le post Discord"
+        }
+    },
+    "passiveQuest": {
+        "create": {
+            "success": "**Quête passive créée : {title}**",
+            "id": "Identifiant : {id}",
+            "type": "Type : {type}",
+            "objective": "Objectif : {quantity}",
+            "reward": "Récompense : {reward}",
+            "repeatable": "Répétable",
+            "objective_type": "Objectif"
+        },
+        "edit": {
+            "success": "**Quête passive modifiée : {title}** (ID : {id})"
+        },
+        "progress": {
+            "success": "**Progression de la quête passive modifiée : {title}**",
+            "value": "Progression : {current} / {target}",
+            "completed": "La quête est maintenant terminée"
+        },
+        "delete": {
+            "success": "Quête passive **{title}** (ID : {id}) supprimée"
+        },
+        "post": {
+            "type": "Type :",
+            "repeatable": "Répétable",
+            "objective": "Objectif",
+            "progress": "Progression :",
+            "reward": "Récompense :",
+            "none": "Aucune"
+        },
+        "errors": {
+            "invalid_title": "Le titre est obligatoire",
+            "invalid_description": "La description est obligatoire",
+            "invalid_type": "Type de quête passive invalide",
+            "repeatable_quantity": "Une quête répétable ne possède pas de quantité finale",
+            "invalid_target_quantity": "La quantité finale doit être un entier supérieur à zéro",
+            "invalid_xp": "La récompense en XP doit être un entier positif ou nul",
+            "invalid_discord_id": "Identifiant Discord invalide",
+            "invalid_id": "Identifiant de quête invalide",
+            "channel_not_configured": "Le forum des quêtes passives n'est pas configuré",
+            "save_post_failed": "Impossible d'enregistrer le post Discord de la quête",
+            "not_found": "Cette quête passive est introuvable",
+            "not_open": "Cette quête passive n'est plus modifiable",
+            "target_below_progress": "La quantité finale ne peut pas être inférieure à la progression actuelle",
+            "update_failed": "Impossible de mettre à jour la quête passive",
+            "invalid_progress_increment": "La progression doit être un entier supérieur à zéro",
+            "already_closed": "Cette quête passive est déjà terminée",
+            "invalid_progress": "La progression doit être un entier positif ou nul",
+            "progress_objective_only": "La progression ne peut être modifiée que pour une quête de type Objectif",
+            "progress_exceeds_target": "La progression ne peut pas dépasser la quantité finale",
+            "progress_update_failed": "Impossible de modifier la progression de cette quête",
+            "post_not_found": "Le post Discord de cette quête est introuvable",
+            "delete_failed": "Impossible de supprimer la quête passive de la base de données"
+        }
+    },
+    "roll": {
+        "errors": {
+            "invalid_notation": "Notation invalide. Exemples : `1d20`, `1d20+5`, `2d6 - 2`",
+            "invalid_dice_count": "Le nombre de dés doit être compris entre 1 et 100",
+            "invalid_dice_faces": "Le nombre de faces doit être compris entre 2 et 100"
+        },
+        "result": {
+            "title": "**{username} lance {expression}**",
+            "results": "Résultats : {results}",
+            "modifier": "Modificateur : {modifier}",
+            "total": "**Total : {total}**"
+        }
+    },
+    "session": {
+        "fields": {
+            "slot": "Créneau : <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "date": "Date : <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "game_master": "MJ : {mention}",
+            "participants": "Participants : {participants}"
+        },
+        "propose": {
+            "title": "**#{id} - Session réservée : {questTitle}**",
+            "level_warning": "**Attention : personnages sous le niveau requis**",
+            "character_level": "{name} (niveau {level})",
+            "player_warning": "{mention} : {characters}"
+        },
+        "list": {
+            "empty": "Aucune session réservée",
+            "title": "**#{id} - {questTitle}**",
+            "heading": "**Sessions réservées :**"
+        },
+        "cancel": {
+            "success": "Session #{id} annulée : {questTitle}"
+        },
+        "edit": {
+            "member_not_found": "Membre introuvable",
+            "success": "Les aventuriers de la session #{id} sont désormais : {participants}"
+        },
+        "complete": {
+            "title": "**Session #{id} terminée : {questTitle}**",
+            "xp": "XP attribués : **{amount} XP** par participant",
+            "participants": "Participants récompensés : **{count}**",
+            "deaths": "Décès enregistrés : **{count}**",
+            "warnings": "**Avertissements :**"
+        },
+        "errors": {
+            "participants_required": "Tu dois mentionner au moins un participant, sans ajouter de texte",
+            "invalid_quest_id": "Identifiant de quête invalide",
+            "invalid_slot_id": "Identifiant de créneau invalide",
+            "invalid_session_id": "Identifiant de session invalide",
+            "no_participants": "Au moins un participant est nécessaire",
+            "duplicate_participant": "Un participant est mentionné plusieurs fois",
+            "quest_unavailable": "Cette quête n'est pas disponible",
+            "participants_reactions_mismatch": "La liste des participants doit correspondre exactement aux joueurs ayant réagi à la quête",
+            "players_not_registered": "Ces joueurs ne sont pas inscrits : {mentions}",
+            "too_few_participants": "Il n'y a pas assez de participants pour cette quête",
+            "too_many_participants": "Il y a trop de participants pour cette quête",
+            "no_eligible_character": "{mention} ne possède aucun personnage ayant le niveau minimum requis ({level})",
+            "slot_unavailable": "Ce créneau de disponibilité n'est plus disponible",
+            "reservation_conflict": "Ce créneau ou cette quête possède déjà une réservation",
+            "session_unavailable": "Cette session n'existe pas ou n'est plus disponible",
+            "session_not_cancellable": "Cette session ne peut plus être annulée",
+            "general_channel_not_configured": "Le salon des annonces générales n'est pas configuré",
+            "passive_forum_not_configured": "Le forum des quêtes passives n'est pas configuré",
+            "passive_post_not_found": "Le post Discord de la quête passive \"{title}\" est introuvable",
+            "session_not_completable": "Cette session ne peut pas être terminée",
+            "invalid_deaths": "Format des décès invalide",
+            "invalid_death_format": "Entrée de décès invalide : \"{entry}\". Format attendu : @Joueur: Personnage",
+            "death_player_not_participant": "{mention} ne participe pas à cette session",
+            "death_character_not_owned": "{mention} ne possède pas de personnage nommé \"{character}\"",
+            "death_character_ambiguous": "{mention} possède plusieurs personnages nommés \"{character}\"",
+            "death_character_duplicate": "Le personnage \"{character}\" est indiqué plusieurs fois"
+        },
+        "warnings": {
+            "quest_tag_update": "Le tag Discord de la quête n'a pas pu être mis à jour",
+            "cancelled_quest_post_update": "Le post Discord de la quête n'a pas pu être mis à jour après son annulation",
+            "passive_player_not_registered": "{mention} est inscrit à une quête passive mais ne possède pas de compte joueur",
+            "passive_post_update": "Le post Discord de la quête passive \"{title}\" n'a pas pu être mis à jour",
+            "passive_progress_publish": "La progression de la quête passive \"{title}\" n'a pas pu être publiée",
+            "passive_reactions_clear": "Les réactions du post de la quête passive \"{title}\" n'ont pas pu être supprimées",
+            "passive_invalidation_dm": "Le message privé destiné à {mention} n'a pas pu être envoyé",
+            "xp_recap_publish": "Le récapitulatif des XP de la session n'a pas pu être publié",
+            "session_announcement_publish": "L'annonce de fin de session n'a pas pu être publiée"
+        }
+    },
+    "discordQuestPublisher": {
+        "passive_progress": {
+            "contributors": "{contributors} ont fait progresser cette quête",
+            "objective": "Progression : **{current} / {target}**",
+            "repeatable": "Contributions : **{current}**",
+            "completed": "**Objectif atteint !**",
+            "guild_masters": "{mentions} la quête est terminée !"
+        },
+        "session_recap": {
+            "title": "**Mission terminée : {questTitle}**",
+            "reward": "Récompense : **{amount} XP** par aventurier",
+            "participants": "Participants : {participants}"
+        },
+        "session_announcement": {
+            "return": "Les aventuriers de la quête **{questTitle}** sont de retour parmi nous : {participants}",
+            "death": "Le personnage **{character}**, appartenant à **{player}**, est mort au cours de la quête **{questTitle}**"
+        },
+        "passive_invalidation_dm": "Puanteur que tu es ! Tu as voulu m'arnaquer ?\n\nTu es inscrit à trop de quêtes passives !\n\nJ'ai bien vu que tu ne possédais que {characterCount} personnage(s), et qu'il y en a {activeCharacterCount} dans une quête active !\n\nDONC {availableCharacterCount} personnage(s) disponible(s) pour les quêtes passives alors que tu es abonné à {subscriptionCount} quête(s) passive(s) !!!",
+        "errors": {
+            "client_not_initialized": "Le client Discord n'est pas initialisé",
+            "invalid_forum": "Le salon configuré n'est pas un forum",
+            "quest_post_not_found": "Le post Discord de cette quête est introuvable",
+            "passive_post_not_found": "Le message initial de cette quête est introuvable",
+            "missing_available_tag": "Le tag Disponible est absent du forum",
+            "missing_passive_tag": "Le tag {tag} est absent du forum",
+            "missing_cancelled_tag": "Le tag Annulée est absent",
+            "missing_target_tag": "Le tag {tag} est absent du forum",
+            "missing_previous_tag": "Le tag {tag} est absent du forum",
+            "invalid_general_channel": "Le salon général configuré est introuvable ou invalide"
+        }
+    },
+    "help": {
+        "buttons": {
+            "home": "Accueil"
+        },
+        "categories": {
+            "players": "Joueurs",
+            "characters": "Personnages",
+            "availability": "Disponibilités",
+            "quests": "Quêtes",
+            "sessions": "Sessions",
+            "administration": "Administration MJ",
+            "information": "Informations"
+        },
+        "pages": {
+            "home": {
+                "intro": "Besoin d'un renseignement ? Vous êtes au bon endroit !",
+                "description": "Je suis l'intendant de cette guilde. Registres, missions, membres et activités de la guilde : je veille à ce que tout soit en ordre.",
+                "assistance": "Vous trouverez ci-dessous les différents registres mis à votre disposition. Consultez-les à votre convenance, et n'hésitez pas à faire appel à moi si vous avez besoin d'assistance.",
+                "question": "**Que souhaitez-vous consulter ?**"
+            },
+            "players": {
+                "stats": "`/joueur statistiques` - Afficher les statistiques d'un joueur"
+            },
+            "characters": {
+                "add": "`/personnage ajouter` - Ajouter un personnage",
+                "list": "`/personnage liste` - Afficher les personnages",
+                "edit": "`/personnage modifier` - Modifier un personnage",
+                "delete": "`/personnage supprimer` - Supprimer un personnage"
+            },
+            "availability": {
+                "list": "`/dispo liste` - Afficher les créneaux disponibles",
+                "add": "`/dispo ajouter` - Ajouter une ou plusieurs disponibilités (MJ uniquement)",
+                "edit": "`/dispo modifier` - Modifier un créneau (MJ uniquement)",
+                "remove": "`/dispo retirer` - Désactiver un créneau (MJ uniquement)",
+                "examples": "Exemples de formats pour écrire une disponibilité :"
+            },
+            "quests": {
+                "active_title": "Quêtes actives",
+                "passive_title": "Quêtes passives",
+                "active": {
+                    "list": "`/quete liste` - Afficher les quêtes actives",
+                    "create": "`/quete creer` - Créer une quête active (MJ uniquement)",
+                    "edit": "`/quete modifier` - Modifier une quête active (MJ uniquement)",
+                    "cancel": "`/quete annuler` - Annuler une quête active (MJ uniquement)",
+                    "clean": "`/quete nettoyer` - Nettoyer les anciens posts (MJ uniquement)"
+                },
+                "passive": {
+                    "create": "`/quete_passive creer` - Créer une quête passive (MJ uniquement)",
+                    "edit": "`/quete_passive modifier` - Modifier une quête passive (MJ uniquement)",
+                    "progress": "`/quete_passive progression` - Modifier sa progression (MJ uniquement)",
+                    "delete": "`/quete_passive supprimer` - Supprimer une quête passive (MJ uniquement)"
+                }
+            },
+            "sessions": {
+                "propose": "`/session proposer` - Réserver un créneau pour une quête",
+                "list": "`/session liste` - Afficher les sessions réservées",
+                "cancel": "`/session annuler` - Annuler une session réservée",
+                "edit": "`/session modifier` - Modifier les participants (MJ uniquement)",
+                "complete": "`/session terminer` - Terminer une session et attribuer les XP (MJ uniquement)"
+            },
+            "administration": {
+                "configuration_title": "Configuration",
+                "configuration": {
+                    "quest_channel": "`/config forum_quetes` - Définir le forum des quêtes",
+                    "passive_quest_channel": "`/config forum_quetes_passives` - Définir le forum des quêtes passives",
+                    "general_channel": "`/config salon_annonces` - Définir le salon des annonces",
+                    "max_level": "`/config niveau_max` - Définir le niveau maximum des personnages"
+                },
+                "guildmasters_title": "Maîtres de guilde",
+                "guildmasters": {
+                    "add": "`/maitre_guilde ajouter` - Ajouter un MJ",
+                    "remove": "`/maitre_guilde retirer` - Retirer un MJ",
+                    "list": "`/maitre_guilde liste` - Afficher les MJ"
+                },
+                "restriction": "**Toutes ces commandes sont réservées au MJ**"
+            },
+            "information": {
+                "intendant": "`/intendant` - Vérifier que GuildKeeper fonctionne",
+                "register": "`/registre` - Afficher cette aide",
+                "dice": "`/r` - Lancer des dés (ex : 1d20+4 ou 2d6-2)"
+            }
+        }
+    }
+}

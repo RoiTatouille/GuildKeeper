@@ -1,0 +1,452 @@
+
+{
+    "common": {
+        "error": "An error occurred",
+        "success": "Operation completed successfully",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "yes": "Yes",
+        "no": "No",
+        "none": "None"
+    },
+    "permissions": {
+        "guild_master_required": "You must be a Guild Master"
+    },
+    "availability": {
+        "title": "GM availability",
+        "timezone": "Timezone: {timezone}",
+        "empty": "No active availability slots",
+        "created": "{count} availability slot(s) added!",
+        "updated": "Availability slot #{id} updated!",
+        "removed": "Availability slot #{id} deactivated",
+        "not_found": "No active availability slot #{id} found",
+        "start": "Start",
+        "end": "End",
+        "slot": "Slot #{id}",
+        "errors": {
+            "invalid_format": "Line {line}: invalid format",
+            "invalid_date": "Line {line}: invalid date or time",
+            "invalid_range": "Line {line}: the end must be after the start. Specify an end date to cross midnight",
+            "end_before_start": "The end date must be after the start date",
+            "overlap_existing": "This slot overlaps an existing availability slot",
+            "no_slots": "No availability slots provided",
+            "line_end_before_start": "Line {line}: the end date must be after the start date",
+            "line_overlap": "Line {line}: this slot overlaps an existing slot or another slot in the list",
+            "missing_new_time": "The new time range is missing",
+            "reserved_edit": "This slot already has a reserved session",
+            "overlap_edit": "This slot overlaps another availability slot",
+            "update_failed": "The slot could not be updated",
+            "invalid_slot_id": "The slot ID must be a positive integer",
+            "reserved_remove": "Cannot deactivate this slot: it is already reserved by a session"
+        }
+    },
+    "config": {
+        "quest_channel": {
+            "updated": "Active quests forum configured: {channel}"
+        },
+        "passive_quest_channel": {
+            "updated": "Passive quests forum configured: {channel}"
+        },
+        "general_channel": {
+            "updated": "Announcements channel configured: {channel}"
+        },
+        "max_level": {
+            "updated": "Maximum character level configured: **{level}**"
+        },
+        "language": {
+            "updated": "GuildKeeper language configured: **{language}**",
+            "en": "English",
+            "fr": "French"
+        },
+        "welcome": {
+            "message": "*A carefully dressed figure steps forward into the room...*\n\nGreetings, members of the guild!\n\nAllow me to introduce myself. I am the steward of this guild, and I will henceforth be responsible for ensuring its smooth operation.\n\nYou can come to me for information about the guild, to track your quests and consult the various registers.\nI will also be responsible for sharing important announcements and keeping everyone informed about guild affairs.\n\nI remain at your disposal to share my wisdom, and I wish you all an excellent day.\n\nAnd remember: talent opens doors, but panache makes you memorable!"
+        },
+        "errors": {
+            "invalid_quest_channel": "The selected channel must be a forum channel",
+            "invalid_passive_quest_channel": "The selected channel must be a forum channel",
+            "invalid_general_channel": "The selected channel must be a text channel",
+            "invalid_max_level": "The maximum level must be at least 1",
+            "invalid_language": "Unsupported language"
+        }
+    },
+    "guildmaster": {
+        "add": {
+            "success": "{user} is now a Guild Master",
+            "already_exists": "{user} is already a Guild Master"
+        },
+        "remove": {
+            "success": "{user} is no longer a Guild Master",
+            "not_found": "{user} is not a Guild Master"
+        },
+        "list": {
+            "title": "Guild Masters",
+            "empty": "No Guild Masters"
+        }
+    },
+    "player": {
+        "not_active": "**{displayName}** is not active in the guild",
+        "stats": {
+            "title": "**Statistics for {displayName}**",
+            "sessions": "Sessions played: **{count}**",
+            "xp": "Total XP earned: **{xp}**"
+        }
+    },
+    "character": {
+        "add": {
+            "success": "Character **{name}** added (level {level}) (ID: {id})"
+        },
+        "list": {
+            "player_not_active": "**{displayName}** is not active in the guild",
+            "empty_player": "**{displayName}** has no characters",
+            "empty_self": "You have no characters",
+            "title": "**Characters of {displayName}:**",
+            "level": "Level {level}",
+            "class": "Class {class}",
+            "rank": "Rank {rank}",
+            "count": "{count} characters"
+        },
+        "edit": {
+            "missing_changes": "You must provide a new name, level, class or rank",
+            "success": "Character modified: **{name}**, level {level}"
+        },
+        "delete": {
+            "success": "**{name}** met their end at level {level}"
+        },
+        "errors": {
+            "not_found": "Character not found",
+            "player_not_found": "Player not found",
+            "empty_name": "Character name cannot be empty",
+            "name_too_long": "Character name cannot exceed 100 characters",
+            "invalid_level": "Character level must be between 1 and {maxLevel}"
+        }
+    },
+    "quest": {
+        "create": {
+            "success": "**Quest created: {title}**"
+        },
+        "edit": {
+            "success": "Quest **{title}** (#{id}) updated"
+        },
+        "cancel": {
+            "success": "Quest #{id} cancelled"
+        },
+        "list": {
+            "empty": "There are no quests on this server"
+        },
+        "details": {
+            "id": "ID: {id}",
+            "xp": "XP reward: {xp}",
+            "min_level": "Minimum level: {level}",
+            "players": "Players: {min} - {max}",
+            "status": "Status: {status}",
+            "requirements": "Requirements: {requirements}",
+            "description": "Description: {description}",
+            "none": "None"
+        },
+        "status": {
+            "open": "Available",
+            "reserved": "Reserved",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "clean": {
+            "empty": "There are no posts to clean up",
+            "confirm": "Confirm",
+            "cancel": "Cancel",
+            "title": "**Clean up old quest posts**",
+            "preview": {
+                "total": "Posts concerned: **{total}**",
+                "completed": "Completed quests: **{count}**",
+                "cancelled": "Cancelled quests: **{count}**"
+            },
+            "warning": "This deletion is irreversible!",
+            "ask_confirmation": "Confirm cleanup?",
+            "expired": "Confirmation expired",
+            "cancelled": "Cleanup cancelled",
+            "in_progress": "Cleanup in progress...",
+            "success": {
+                "title": "**Cleanup completed**",
+                "deleted": "Posts deleted: **{count}**",
+                "failed": "Failures: **{count}**",
+                "failure_details": "Failed quests:\n{details}"
+            }
+        },
+        "post": {
+            "requirements": "Requirements:",
+            "min_level": "Minimum level:",
+            "players": "Players:",
+            "reward": "Reward:"
+        },
+        "errors": {
+            "invalid_id": "Invalid quest ID",
+            "invalid_title": "The title must contain between 1 and 100 characters",
+            "invalid_description": "The description must contain between 1 and 4000 characters",
+            "requirements_too_long": "Requirements cannot exceed 1000 characters",
+            "content_too_long": "Quest content exceeds the 2000 character limit",
+            "invalid_xp": "Invalid XP reward",
+            "invalid_min_level": "Minimum level must be at least 1",
+            "invalid_max_players": "Maximum number of players must be at least 1",
+            "invalid_min_players": "Minimum number of players must be at least 1",
+            "min_players_exceeds_max": "Minimum number of players exceeds the maximum",
+            "channel_not_configured": "No quest channel is configured",
+            "publish_failed": "Unable to publish the quest",
+            "not_found": "This quest does not exist",
+            "not_open": "This quest is not open",
+            "post_not_found": "Unable to find this quest's Discord post",
+            "save_post_failed": "Unable to save the Discord post"
+        }
+    },
+    "passiveQuest": {
+        "create": {
+            "success": "**Passive quest created: {title}**",
+            "id": "ID: {id}",
+            "type": "Type: {type}",
+            "objective": "Objective: {quantity}",
+            "reward": "Reward: {reward}",
+            "repeatable": "Repeatable",
+            "objective_type": "Objective"
+        },
+        "edit": {
+            "success": "**Passive quest updated: {title}** (ID: {id})"
+        },
+        "progress": {
+            "success": "**Passive quest progress updated: {title}**",
+            "value": "Progress: {current} / {target}",
+            "completed": "The quest is now completed"
+        },
+        "delete": {
+            "success": "Passive quest **{title}** (ID: {id}) deleted"
+        },
+        "post": {
+            "type": "Type:",
+            "repeatable": "Repeatable",
+            "objective": "Objective",
+            "progress": "Progress:",
+            "reward": "Reward:",
+            "none": "None"
+        },
+        "errors": {
+            "invalid_title": "A title is required",
+            "invalid_description": "A description is required",
+            "invalid_type": "Invalid passive quest type",
+            "repeatable_quantity": "A repeatable quest cannot have a target quantity",
+            "invalid_target_quantity": "The target quantity must be an integer greater than zero",
+            "invalid_xp": "The XP reward must be a non-negative integer",
+            "invalid_discord_id": "Invalid Discord ID",
+            "invalid_id": "Invalid quest ID",
+            "channel_not_configured": "The passive quest forum is not configured",
+            "save_post_failed": "Unable to save the quest's Discord post",
+            "not_found": "This passive quest could not be found",
+            "not_open": "This passive quest can no longer be modified",
+            "target_below_progress": "The target quantity cannot be lower than the current progress",
+            "update_failed": "Unable to update the passive quest",
+            "invalid_progress_increment": "Progress must be an integer greater than zero",
+            "already_closed": "This passive quest is already completed",
+            "invalid_progress": "Progress must be a non-negative integer",
+            "progress_objective_only": "Progress can only be modified for Objective quests",
+            "progress_exceeds_target": "Progress cannot exceed the target quantity",
+            "progress_update_failed": "Unable to update this quest's progress",
+            "post_not_found": "The Discord post for this quest could not be found",
+            "delete_failed": "Unable to delete the passive quest from the database"
+        }
+    },
+    "roll": {
+        "errors": {
+            "invalid_notation": "Invalid notation. Examples: `1d20`, `1d20+5`, `2d6 - 2`",
+            "invalid_dice_count": "The number of dice must be between 1 and 100",
+            "invalid_dice_faces": "The number of faces must be between 2 and 100"
+        },
+        "result": {
+            "title": "**{username} rolls {expression}**",
+            "results": "Results: {results}",
+            "modifier": "Modifier: {modifier}",
+            "total": "**Total: {total}**"
+        }
+    },
+    "session": {
+        "fields": {
+            "slot": "Slot: <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "date": "Date: <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "game_master": "GM: {mention}",
+            "participants": "Participants: {participants}"
+        },
+        "propose": {
+            "title": "**#{id} - Session reserved: {questTitle}**",
+            "level_warning": "**Warning: characters below the required level**",
+            "character_level": "{name} (level {level})",
+            "player_warning": "{mention}: {characters}"
+        },
+        "list": {
+            "empty": "No reserved sessions",
+            "title": "**#{id} - {questTitle}**",
+            "heading": "**Reserved sessions:**"
+        },
+        "cancel": {
+            "success": "Session #{id} cancelled: {questTitle}"
+        },
+        "edit": {
+            "member_not_found": "Member not found",
+            "success": "The adventurers for session #{id} are now: {participants}"
+        },
+        "complete": {
+            "title": "**Session #{id} completed: {questTitle}**",
+            "xp": "XP awarded: **{amount} XP** per participant",
+            "participants": "Participants rewarded: **{count}**",
+            "deaths": "Deaths recorded: **{count}**",
+            "warnings": "**Warnings:**"
+        },
+        "errors": {
+            "participants_required": "You must mention at least one participant and nothing else",
+            "invalid_quest_id": "Invalid quest ID",
+            "invalid_slot_id": "Invalid availability slot ID",
+            "invalid_session_id": "Invalid session ID",
+            "no_participants": "At least one participant is required",
+            "duplicate_participant": "A participant is listed more than once",
+            "quest_unavailable": "This quest is not available",
+            "participants_reactions_mismatch": "The participant list must exactly match the players who reacted to the quest",
+            "players_not_registered": "These players are not registered: {mentions}",
+            "too_few_participants": "There are not enough participants for this quest",
+            "too_many_participants": "There are too many participants for this quest",
+            "no_eligible_character": "{mention} has no character meeting the minimum level requirement ({level})",
+            "slot_unavailable": "This availability slot is no longer available",
+            "reservation_conflict": "This slot or quest already has a reservation",
+            "session_unavailable": "This session does not exist or is no longer available",
+            "session_not_cancellable": "This session can no longer be cancelled",
+            "general_channel_not_configured": "The general announcements channel is not configured",
+            "passive_forum_not_configured": "The passive quest forum is not configured",
+            "passive_post_not_found": "The Discord post for passive quest \"{title}\" could not be found",
+            "session_not_completable": "This session cannot be completed",
+            "invalid_deaths": "Invalid deaths input",
+            "invalid_death_format": "Invalid death entry: \"{entry}\". Expected format: @Player: Character",
+            "death_player_not_participant": "{mention} is not a participant in this session",
+            "death_character_not_owned": "{mention} does not own a character named \"{character}\"",
+            "death_character_ambiguous": "{mention} has multiple characters named \"{character}\"",
+            "death_character_duplicate": "Character \"{character}\" is listed more than once"
+        },
+        "warnings": {
+            "quest_tag_update": "The quest Discord tag could not be updated",
+            "cancelled_quest_post_update": "The quest Discord post could not be updated after cancellation",
+            "passive_player_not_registered": "{mention} is subscribed to a passive quest but is not registered",
+            "passive_post_update": "The Discord post for passive quest \"{title}\" could not be updated",
+            "passive_progress_publish": "The progress update for passive quest \"{title}\" could not be published",
+            "passive_reactions_clear": "The reactions on passive quest \"{title}\" could not be cleared",
+            "passive_invalidation_dm": "The private notification could not be sent to {mention}",
+            "xp_recap_publish": "The session XP recap could not be published",
+            "session_announcement_publish": "The session completion announcement could not be published"
+        }
+    },
+    "discordQuestPublisher": {
+        "passive_progress": {
+            "contributors": "{contributors} contributed to this quest",
+            "objective": "Progress: **{current} / {target}**",
+            "repeatable": "Contributions: **{current}**",
+            "completed": "**Objective completed!**",
+            "guild_masters": "{mentions} the quest has been completed!"
+        },
+        "session_recap": {
+            "title": "**Mission completed: {questTitle}**",
+            "reward": "Reward: **{amount} XP** per adventurer",
+            "participants": "Participants: {participants}"
+        },
+        "session_announcement": {
+            "return": "The adventurers from quest **{questTitle}** have returned: {participants}",
+            "death": "The character **{character}**, belonging to **{player}**, died during quest **{questTitle}**"
+        },
+        "passive_invalidation_dm": "You stinky little cheater! Trying to trick me?\n\nYou are subscribed to too many passive quests!\n\nI checked: you only have {characterCount} character(s), and {activeCharacterCount} of them are on an active quest!\n\nTHAT MEANS YOU HAVE {availableCharacterCount} CHARACTER(S) AVAILABLE FOR PASSIVE QUESTS, BUT YOU ARE SUBSCRIBED TO {subscriptionCount} PASSIVE QUEST(S)!!!",
+        "errors": {
+            "client_not_initialized": "The Discord client has not been initialized",
+            "invalid_forum": "The configured channel is not a forum",
+            "quest_post_not_found": "The Discord post for this quest could not be found",
+            "passive_post_not_found": "The initial message for this quest could not be found",
+            "missing_available_tag": "The Available tag is missing from the forum",
+            "missing_passive_tag": "The {tag} tag is missing from the forum",
+            "missing_cancelled_tag": "The Cancelled tag is missing",
+            "missing_target_tag": "The {tag} tag is missing from the forum",
+            "missing_previous_tag": "The {tag} tag is missing from the forum",
+            "invalid_general_channel": "The configured general channel could not be found or is invalid"
+        }
+    },
+    "help": {
+        "buttons": {
+            "home": "Home"
+        },
+        "categories": {
+            "players": "Players",
+            "characters": "Characters",
+            "availability": "Availability",
+            "quests": "Quests",
+            "sessions": "Sessions",
+            "administration": "GM Administration",
+            "information": "Information"
+        },
+        "pages": {
+            "home": {
+                "intro": "Need some information? You are in the right place!",
+                "description": "I am the steward of this guild. Records, quests, members and guild activities: I make sure everything is in order.",
+                "assistance": "Below you will find the various records available to you. Browse them at your convenience, and do not hesitate to ask me if you need assistance.",
+                "question": "**What would you like to consult?**"
+            },
+            "players": {
+                "stats": "`/player stats` - Display a player's statistics"
+            },
+            "characters": {
+                "add": "`/character add` - Add a character",
+                "list": "`/character list` - Display characters",
+                "edit": "`/character edit` - Edit a character",
+                "delete": "`/character delete` - Delete a character"
+            },
+            "availability": {
+                "list": "`/availability list` - Display available time slots",
+                "add": "`/availability add` - Add one or more time slots (GM only)",
+                "edit": "`/availability edit` - Edit a time slot (GM only)",
+                "remove": "`/availability remove` - Disable a time slot (GM only)",
+                "examples": "Availability format examples:"
+            },
+            "quests": {
+                "active_title": "Active quests",
+                "passive_title": "Passive quests",
+                "active": {
+                    "list": "`/quest list` - Display active quests",
+                    "create": "`/quest create` - Create an active quest (GM only)",
+                    "edit": "`/quest edit` - Edit an active quest (GM only)",
+                    "cancel": "`/quest cancel` - Cancel an active quest (GM only)",
+                    "clean": "`/quest clean` - Clean up old posts (GM only)"
+                },
+                "passive": {
+                    "create": "`/passivequest create` - Create a passive quest (GM only)",
+                    "edit": "`/passivequest edit` - Edit a passive quest (GM only)",
+                    "progress": "`/passivequest progress` - Change its progress (GM only)",
+                    "delete": "`/passivequest delete` - Delete a passive quest (GM only)"
+                }
+            },
+            "sessions": {
+                "propose": "`/session propose` - Book a time slot for a quest",
+                "list": "`/session list` - Display booked sessions",
+                "cancel": "`/session cancel` - Cancel a booked session",
+                "edit": "`/session edit` - Edit participants (GM only)",
+                "complete": "`/session complete` - Complete a session and award XP (GM only)"
+            },
+            "administration": {
+                "configuration_title": "Configuration",
+                "configuration": {
+                    "quest_channel": "`/config quest_channel` - Set the quest forum",
+                    "passive_quest_channel": "`/config passive_quest_channel` - Set the passive quest forum",
+                    "general_channel": "`/config general_channel` - Set the announcement channel",
+                    "max_level": "`/config max_level` - Set the maximum character level"
+                },
+                "guildmasters_title": "Guild Masters",
+                "guildmasters": {
+                    "add": "`/guildmaster add` - Add a GM",
+                    "remove": "`/guildmaster remove` - Remove a GM",
+                    "list": "`/guildmaster list` - Display GMs"
+                },
+                "restriction": "**All these commands are restricted to GMs**"
+            },
+            "information": {
+                "intendant": "`/intendant` - Check that GuildKeeper is running",
+                "register": "`/registre` - Display this help page",
+                "dice": "`/r` - Roll dice (e.g. 1d20+4 or 2d6-2)"
+            }
+        }
+    }
+}

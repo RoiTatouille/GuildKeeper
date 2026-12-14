@@ -1,7 +1,4 @@
 export function createCharacterService(characterRepository, guildService) {
-    /**
-     * Adds a character to a player.
-     */
     function addCharacter(
         playerId,
         name,
@@ -25,14 +22,11 @@ export function createCharacterService(characterRepository, guildService) {
             validatedRank
         );
 
-        if (!character) throw new Error('Player not found');
+        if (!character) throw new Error('character.errors.player_not_found');
 
         return character;
     }
 
-    /**
-     * Updates a character's name and/or level.
-     */
     function editCharacter(playerId, characterId, updates) {
         validatePlayerId(playerId);
         validateCharacterId(characterId);
@@ -78,18 +72,12 @@ export function createCharacterService(characterRepository, guildService) {
         );
     }
 
-    /**
-     * Lists all characters of a player.
-     */
     function listCharacters(playerId) {
         validatePlayerId(playerId);
 
         return characterRepository.findAllByPlayerId(playerId);
     }
 
-    /**
-     * Deletes a character of a player.
-     */
     function deleteCharacter(playerId, characterId) {
         validatePlayerId(playerId);
         validateCharacterId(characterId);
@@ -136,11 +124,11 @@ function validateCharacterName(name) {
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-        throw new Error('Character name cant be empty');
+        throw new Error('character.errors.empty_name');
     }
 
     if (trimmedName.length > 100) {
-        throw new Error('Character name ant exceed 100 characters');
+        throw new Error('character.errors.name_too_long');
     }
 
     return trimmedName;
@@ -148,9 +136,7 @@ function validateCharacterName(name) {
 
 function validateCharacterLevel(level, maxLevel) {
     if (!Number.isInteger(level) || level < 1 || level > maxLevel) {
-        throw new Error(
-            `Character level must be an integer between 1 and ${maxLevel}`
-        );
+        throw new Error(`character.errors.invalid_level:${maxLevel}`);
     }
 }
 

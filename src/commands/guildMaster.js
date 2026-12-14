@@ -1,42 +1,84 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+
 import { guildMasterService } from '../container.js';
+import { t } from '../utils/translate.js';
 
 export default {
     data: new SlashCommandBuilder()
         .setName('guildmaster')
-        .setDescription('Manage GM')
+        .setNameLocalizations({
+            fr: 'maitre_guilde'
+        })
+        .setDescription('Manage Guild Masters')
+        .setDescriptionLocalizations({
+            fr: 'Gérer les maîtres de guilde'
+        })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(subcommand =>
             subcommand
                 .setName('add')
-                .setDescription('add to GM')
+                .setNameLocalizations({
+                    fr: 'ajouter'
+                })
+                .setDescription('Promote a player to Guild Master')
+                .setDescriptionLocalizations({
+                    fr: 'Promouvoir un joueur maître de guilde'
+                })
                 .addUserOption(option =>
                     option
                         .setName('player')
-                        .setDescription('player to promote')
+                        .setNameLocalizations({
+                            fr: 'joueur'
+                        })
+                        .setDescription('Player to promote')
+                        .setDescriptionLocalizations({
+                            fr: 'Joueur à promouvoir'
+                        })
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remove')
-                .setDescription('remove a GM')
+                .setNameLocalizations({
+                    fr: 'retirer'
+                })
+                .setDescription('Remove a Guild Master')
+                .setDescriptionLocalizations({
+                    fr: 'Retirer un maître de guilde'
+                })
                 .addUserOption(option =>
                     option
                         .setName('player')
-                        .setDescription('player to remove')
+                        .setNameLocalizations({
+                            fr: 'joueur'
+                        })
+                        .setDescription('Player to remove')
+                        .setDescriptionLocalizations({
+                            fr: 'Joueur à retirer'
+                        })
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('list')
-                .setDescription('show GM list')
+                .setNameLocalizations({
+                    fr: 'liste'
+                })
+                .setDescription('Show Guild Masters')
+                .setDescriptionLocalizations({
+                    fr: 'Afficher les maîtres de guilde'
+                })
         ),
 
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
         const user = interaction.options.getUser('player');
+
+        if (['remove', 'list'].includes(subcommand)) {
+            if (!await requireGuildMaster(interaction)) return;
+        }
 
         try {
             switch (subcommand) {
@@ -45,8 +87,8 @@ export default {
 
                     await interaction.reply({
                         content: added
-                            ? `${user} est maintenant maitre de guilde`
-                            : `${user} est déjà maître de guilde`,
+                            ? t('guildmaster.add.success', { user })
+                            : t('guildmaster.add.already_exists', { user }),
                         allowedMentions: {
                             users: []
                         }
@@ -59,8 +101,8 @@ export default {
 
                     await interaction.reply({
                         content: removed
-                            ? `${user} n'est plus maître de guilde`
-                            : `${user} n'étais pas maître de guilde`,
+                            ? t('guildmaster.remove.success', { user })
+                            : t('guildmaster.remove.not_found', { user }),
                         allowedMentions: {
                             users: []
                         }
@@ -73,8 +115,8 @@ export default {
 
                     await interaction.reply({
                         content: guildMasters.length > 0
-                            ? `**Maîtres de guilde :**\n${guildMasters.map(guildMaster => `<@${guildMaster.discordUserId}>`).join('\n')}`
-                            : 'Aucun maître de guilde',
+                            ? `**${t('guildmaster.list.title')}**\n${guildMasters.map(guildMaster => `<@${guildMaster.discordUserId}>`).join('\n')}`
+                            : t('guildmaster.list.empty'),
                         allowedMentions: {
                             users: []
                         }
@@ -83,8 +125,13 @@ export default {
                 }
             }
         } catch (error) {
+            const key = error.message || 'common.error';
+            const translated = t(key);
+
             await interaction.reply({
-                content: error.message,
+                content: translated === key
+                    ? t('common.error')
+                    : translated,
                 ephemeral: true
             });
         }

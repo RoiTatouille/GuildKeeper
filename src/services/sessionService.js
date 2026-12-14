@@ -7,10 +7,16 @@ export function createSessionService(
     passiveQuestService,
     guildMasterService
 ) {
-    function validateId(value, name) {
+    function validateId(value, errorKey) {
         if (!Number.isSafeInteger(value) || value <= 0) {
-            throw new Error(`${name} invalide`);
+            throwSessionError(errorKey);
         }
+    }
+
+    function throwSessionError(key, variables = {}) {
+        const error = new Error(key);
+        error.variables = variables;
+        throw error;
     }
 
     function validateDeaths(deathsInput, participantsRows) {
@@ -19,7 +25,7 @@ export function createSessionService(
         }
 
         if (typeof deathsInput !== 'string') {
-            throw new Error('La liste des décès est invalide');
+            throwSessionError('session.errors.invalid_deaths');
         }
 
         if (deathsInput.trim() === '') {
@@ -53,14 +59,18 @@ export function createSessionService(
             const match = entry.trim().match(/^<@!?(\d+)>\s*:\s*(.+)$/);
 
             if (!match) {
-                throw new Error(`Format de décès invalide : ${entry.trim()}`);
+                throwSessionError('session.errors.invalid_death_format', {
+                    entry: entry.trim()
+                });
             }
 
             const [, discordUserId, characterName] = match;
             const participant = participants.get(discordUserId);
 
             if (!participant) {
-                throw new Error(`Le joueur <@${discordUserId}> ne participe pas à cette session`);
+                throwSessionError('session.errors.death_player_not_participant', {
+                    mention: `<@${discordUserId}>`
+                });
             }
 
             const matchingCharacters = participant.characters.filter(
@@ -68,21 +78,25 @@ export function createSessionService(
             );
 
             if (matchingCharacters.length === 0) {
-                throw new Error(
-                    `Le personnage "${characterName.trim()}" n'appartient pas à <@${discordUserId}>`
-                );
+                throwSessionError('session.errors.death_character_not_owned', {
+                    character: characterName.trim(),
+                    mention: `<@${discordUserId}>`
+                });
             }
 
             if (matchingCharacters.length > 1) {
-                throw new Error(
-                    `Plusieurs personnages de <@${discordUserId}> portent le nom "${characterName.trim()}"`
-                );
+                throwSessionError('session.errors.death_character_ambiguous', {
+                    character: characterName.trim(),
+                    mention: `<@${discordUserId}>`
+                });
             }
 
             const character = matchingCharacters[0];
 
             if (deceasedCharacterIds.has(character.id)) {
-                throw new Error(`Le personnage "${character.name}" est indiqué plusieurs fois`);
+                throwSessionError('session.errors.death_character_duplicate', {
+                    character: character.name
+                });
             }
 
             deceasedCharacterIds.add(character.id);
@@ -105,14 +119,13 @@ export function createSessionService(
         reservedByDiscordId,
         participantIds
     ) {
-
         validateDiscordId(discordGuildId);
         validateDiscordId(reservedByDiscordId);
-        validateId(questId, 'Identifiant de quête');
-        validateId(slotId, 'Identifiant de créneau');
+        validateId(questId, 'session.errors.invalid_quest_id');
+        validateId(slotId, 'session.errors.invalid_slot_id');
 
         if (!Array.isArray(participantIds) || participantIds.length === 0) {
-            throw new Error('Aucun participant');
+            throwSessionError('session.errors.no_participants');
         }
 
         for (const participantId of participantIds) {
@@ -120,13 +133,13 @@ export function createSessionService(
         }
 
         if (new Set(participantIds).size !== participantIds.length) {
-            throw new Error(`Un participant ne peut être indiqué qu'une fois`);
+            throwSessionError('session.errors.duplicate_participant');
         }
 
         const quest = sessionRepository.findQuestById(discordGuildId, questId);
 
         if (!quest || quest.status !== 'OPEN') {
-            throw new Error(`Cette quête n'est pas disponible à la réservation`);
+            throwSessionError('session.errors.quest_unavailable');
         }
 
         const reactionUserIds = await questPublisher.getQuestReactionUserIds(
@@ -159,9 +172,7 @@ export function createSessionService(
         console.log('Participants supplémentaires :', missingParticipants);
 
         if (missingReactions.length > 0 || missingParticipants.length > 0) {
-            throw new Error(
-                'La liste des participants ne correspond pas exactement aux réactions ✅ de la quête'
-            );
+            throwSessionError('session.errors.participants_reactions_mismatch');
         }
 
         const participants = sessionRepository.findPlayersByDiscordUserIds(
@@ -198,17 +209,17 @@ export function createSessionService(
                 id => !registeredIds.has(id)
             );
 
-            throw new Error(
-                `Les joueurs suivants ne sont pas enregistrés : ${unregisteredIds.map(id => `<@${id}>`).join(', ')}`
-            );
+            throwSessionError('session.errors.players_not_registered', {
+                mentions: unregisteredIds.map(id => `<@${id}>`).join(', ')
+            });
         }
 
         if (players.size < quest.minPlayers) {
-            throw new Error('Le nombre de participants est inférieur au minimum requis');
+            throwSessionError('session.errors.too_few_participants');
         }
 
         if (players.size > quest.maxPlayers) {
-            throw new Error('Le nombre de participants dépasse la limite de cette quête');
+            throwSessionError('session.errors.too_many_participants');
         }
 
         const warnings = [];
@@ -219,9 +230,10 @@ export function createSessionService(
             );
 
             if (eligibleCharacters.length === 0) {
-                throw new Error(
-                    `Le joueur <@${player.discordUserId}> ne possède aucun personnage de niveau ${quest.minLevel} ou supérieur`
-                );
+                throwSessionError('session.errors.no_eligible_character', {
+                    mention: `<@${player.discordUserId}>`,
+                    level: quest.minLevel
+                });
             }
 
             const underleveledCharacters = player.characters.filter(
@@ -239,7 +251,7 @@ export function createSessionService(
         const slot = sessionRepository.findActiveSlotById(discordGuildId, slotId);
 
         if (!slot) {
-            throw new Error(`Ce créneau n'est pas disponible`);
+            throwSessionError('session.errors.slot_unavailable');
         }
 
         try {
@@ -252,7 +264,7 @@ export function createSessionService(
             );
 
             if (!reservation) {
-                throw new Error(`La quête ou le créneau n'est plus disponible`);
+                throwSessionError('session.errors.reservation_conflict');
             }
 
             let discordWarning = null;
@@ -265,7 +277,9 @@ export function createSessionService(
                 );
             } catch (error) {
                 console.error('Impossible de mettre à jour le tag Discord :', error);
-                discordWarning = 'La réservation est confirmée mais le tag est incorrect';
+                discordWarning = {
+                    key: 'session.warnings.quest_tag_update'
+                };
             }
 
             return {
@@ -282,7 +296,7 @@ export function createSessionService(
                 error.code === 'SQLITE_CONSTRAINT_UNIQUE' ||
                 error.code === 'SQLITE_CONSTRAINT_PRIMARYKEY'
             ) {
-                throw new Error(`Cette quête ou ce créneau vient d'être réservé`);
+                throwSessionError('session.errors.reservation_conflict');
             }
 
             throw error;
@@ -291,10 +305,10 @@ export function createSessionService(
 
     function editSession(discordGuildId, sessionId, participantIds) {
         validateDiscordId(discordGuildId);
-        validateId(sessionId, 'Identifiant de session');
+        validateId(sessionId, 'session.errors.invalid_session_id');
 
         if (!Array.isArray(participantIds) || participantIds.length === 0) {
-            throw new Error('Aucun participant');
+            throwSessionError('session.errors.no_participants');
         }
 
         for (const participantId of participantIds) {
@@ -302,7 +316,7 @@ export function createSessionService(
         }
 
         if (new Set(participantIds).size !== participantIds.length) {
-            throw new Error("Un participant ne peut être indiqué qu'une fois");
+            throwSessionError('session.errors.duplicate_participant');
         }
 
         const participants = sessionRepository.findPlayersByDiscordUserIds(
@@ -310,35 +324,37 @@ export function createSessionService(
             participantIds
         );
 
-        const players = new Map();
-
-        for (const participant of participants) {
-            players.set(participant.playerId, participant.discordUserId);
-        }
-
-        if (players.size !== participantIds.length) {
-            const registeredIds = new Set(players.values());
-
-            const unregisteredIds = participantIds.filter(
-                id => !registeredIds.has(id)
-            );
-
-            throw new Error(
-                `Les joueurs suivants ne sont pas enregistrés : ${unregisteredIds.map(id => `<@${id}>`).join(', ')}`
-            );
-        }
-
-        const result = sessionRepository.editSessionParticipants(
-            discordGuildId,
-            sessionId,
-            [...players.keys()]
+        const registeredIds = new Set(
+            participants.map(participant => participant.discordUserId)
         );
 
-        if (!result) {
-            throw new Error("Cette session n'existe pas ou n'est plus réservée");
+        const unregisteredIds = participantIds.filter(
+            id => !registeredIds.has(id)
+        );
+
+        if (unregisteredIds.length > 0) {
+            throwSessionError('session.errors.players_not_registered', {
+                mentions: unregisteredIds.map(id => `<@${id}>`).join(', ')
+            });
         }
 
-        return result;
+        const session = sessionRepository.findSessionById(discordGuildId, sessionId);
+
+        if (!session) {
+            throwSessionError('session.errors.session_unavailable');
+        }
+
+        const updatedSession = sessionRepository.updateSessionParticipants(
+            discordGuildId,
+            sessionId,
+            participants.map(participant => participant.playerId)
+        );
+
+        if (!updatedSession) {
+            throwSessionError('session.errors.session_unavailable');
+        }
+
+        return updatedSession;
     }
 
     function listScheduledSessions(discordGuildId) {
@@ -374,18 +390,18 @@ export function createSessionService(
 
     async function cancelSession(discordGuildId, sessionId) {
         validateDiscordId(discordGuildId);
-        validateId(sessionId, 'Identifiant de session');
+        validateId(sessionId, 'session.errors.invalid_session_id');
 
         const session = sessionRepository.findSessionToCancel(discordGuildId, sessionId);
 
         if (!session) {
-            throw new Error(`Cette session n'existe pas ou n'est plus réservée`);
+            throwSessionError('session.errors.session_unavailable');
         }
 
         const cancellation = sessionRepository.cancelReservation(discordGuildId, sessionId);
 
         if (!cancellation) {
-            throw new Error(`Cette session n'est plus annulable`);
+            throwSessionError('session.errors.session_not_cancellable');
         }
 
         let discordWarning = null;
@@ -398,7 +414,9 @@ export function createSessionService(
             );
         } catch (error) {
             console.error('Impossible de remettre à jour le post Discord :', error);
-            discordWarning = `La session est annulée mais le post Discord n'a pas été update`;
+            discordWarning = {
+                key: 'session.warnings.cancelled_quest_post_update'
+            };
         }
 
         return {
@@ -410,12 +428,12 @@ export function createSessionService(
 
     async function completeSession(discordGuildId, sessionId, deathsInput = '') {
         validateDiscordId(discordGuildId);
-        validateId(sessionId, 'Identifiant de session');
+        validateId(sessionId, 'session.errors.invalid_session_id');
 
         const guild = guildService.getGuild(discordGuildId);
 
         if (!guild?.generalChannelId) {
-            throw new Error('Aucun salon général n\'est configuré avec /config');
+            throwSessionError('session.errors.general_channel_not_configured');
         }
 
         const participantsRows = sessionRepository.findSessionForCompletion(
@@ -424,7 +442,7 @@ export function createSessionService(
         );
 
         if (participantsRows.length === 0) {
-            throw new Error("Cette session n'existe pas ou n'est plus réservée");
+            throwSessionError('session.errors.session_unavailable');
         }
 
         const deaths = validateDeaths(deathsInput, participantsRows);
@@ -435,12 +453,14 @@ export function createSessionService(
 
         if (passiveQuests.length > 0) {
             if (!guild.passiveQuestsChannelId) {
-                throw new Error('Aucun forum de quêtes passives n\'est configuré avec /config');
+                throwSessionError('session.errors.passive_forum_not_configured');
             }
 
             for (const quest of passiveQuests) {
                 if (!quest.discordThreadId) {
-                    throw new Error(`Le post Discord de la quête passive "${quest.title}" est introuvable`);
+                    throwSessionError('session.errors.passive_post_not_found', {
+                        title: quest.title
+                    });
                 }
 
                 const userIds = await questPublisher.getQuestReactionUserIds(
@@ -506,9 +526,13 @@ export function createSessionService(
             const player = players.get(discordUserId);
 
             if (!player) {
-                warnings.push(
-                    `Le joueur <@${discordUserId}> possède des abonnements passifs mais n'est pas enregistré`
-                );
+                warnings.push({
+                    key: 'session.warnings.passive_player_not_registered',
+                    variables: {
+                        mention: `<@${discordUserId}>`
+                    }
+                });
+
                 continue;
             }
 
@@ -552,7 +576,7 @@ export function createSessionService(
         );
 
         if (!completion) {
-            throw new Error("Cette session n'est plus terminable");
+            throwSessionError('session.errors.session_not_completable');
         }
 
         for (const passiveResult of completion.passiveQuestResults) {
@@ -578,7 +602,13 @@ export function createSessionService(
                 );
             } catch (error) {
                 console.error('Échec de mise à jour du post de quête passive :', error);
-                warnings.push(`Le post de la quête passive "${passiveResult.title}" n'a pas pu être mis à jour`);
+
+                warnings.push({
+                    key: 'session.warnings.passive_post_update',
+                    variables: {
+                        title: passiveResult.title
+                    }
+                });
             }
 
             const guildMasters = passiveResult.completed
@@ -596,7 +626,13 @@ export function createSessionService(
                 );
             } catch (error) {
                 console.error('Échec de publication de la progression passive :', error);
-                warnings.push(`La progression de la quête passive "${passiveResult.title}" n'a pas pu être publiée`);
+
+                warnings.push({
+                    key: 'session.warnings.passive_progress_publish',
+                    variables: {
+                        title: passiveResult.title
+                    }
+                });
             }
 
             if (passiveResult.completed) {
@@ -608,7 +644,13 @@ export function createSessionService(
                     );
                 } catch (error) {
                     console.error('Échec de suppression des réactions passives :', error);
-                    warnings.push(`Les réactions de la quête passive "${passiveResult.title}" n'ont pas pu être supprimées`);
+
+                    warnings.push({
+                        key: 'session.warnings.passive_reactions_clear',
+                        variables: {
+                            title: passiveResult.title
+                        }
+                    });
                 }
             }
         }
@@ -618,7 +660,13 @@ export function createSessionService(
                 await questPublisher.sendPassiveQuestInvalidationDM(player);
             } catch (error) {
                 console.error('Échec du MP de contribution passive invalide :', error);
-                warnings.push(`Impossible d'envoyer un MP à <@${player.discordUserId}> concernant ses contributions passives`);
+
+                warnings.push({
+                    key: 'session.warnings.passive_invalidation_dm',
+                    variables: {
+                        mention: `<@${player.discordUserId}>`
+                    }
+                });
             }
         }
 
@@ -630,14 +678,20 @@ export function createSessionService(
             );
         } catch (error) {
             console.error('Échec de mise à jour du tag de la quête :', error);
-            warnings.push('Le tag du post de la quête n\'a pas pu être mis à jour');
+
+            warnings.push({
+                key: 'session.warnings.quest_tag_update'
+            });
         }
 
         try {
             await questPublisher.publishSessionRecap(discordGuildId, completion);
         } catch (error) {
             console.error('Échec de publication du récapitulatif XP :', error);
-            warnings.push('Le récapitulatif XP n\'a pas pu être publié');
+
+            warnings.push({
+                key: 'session.warnings.xp_recap_publish'
+            });
         }
 
         try {
@@ -651,7 +705,10 @@ export function createSessionService(
             );
         } catch (error) {
             console.error('Échec de publication de fin de session :', error);
-            warnings.push('L\'annonce de fin de session n\'a pas pu être publiée');
+
+            warnings.push({
+                key: 'session.warnings.session_announcement_publish'
+            });
         }
 
         return {
