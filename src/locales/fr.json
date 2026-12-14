@@ -261,5 +261,77 @@
             "modifier": "Modificateur : {modifier}",
             "total": "**Total : {total}**"
         }
+    },
+    "session": {
+        "fields": {
+            "slot": "Créneau : <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "date": "Date : <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "game_master": "MJ : {mention}",
+            "participants": "Participants : {participants}"
+        },
+        "propose": {
+            "title": "**#{id} - Session réservée : {questTitle}**",
+            "level_warning": "**Attention : personnages sous le niveau requis**",
+            "character_level": "{name} (niveau {level})",
+            "player_warning": "{mention} : {characters}"
+        },
+        "list": {
+            "empty": "Aucune session réservée",
+            "title": "**#{id} - {questTitle}**",
+            "heading": "**Sessions réservées :**"
+        },
+        "cancel": {
+            "success": "Session #{id} annulée : {questTitle}"
+        },
+        "edit": {
+            "member_not_found": "Membre introuvable",
+            "success": "Les aventuriers de la session #{id} sont désormais : {participants}"
+        },
+        "complete": {
+            "title": "**Session #{id} terminée : {questTitle}**",
+            "xp": "XP attribués : **{amount} XP** par participant",
+            "participants": "Participants récompensés : **{count}**",
+            "deaths": "Décès enregistrés : **{count}**",
+            "warnings": "**Avertissements :**"
+        },
+        "errors": {
+            "participants_required": "Tu dois mentionner au moins un participant, sans ajouter de texte",
+            "invalid_quest_id": "Identifiant de quête invalide",
+            "invalid_slot_id": "Identifiant de créneau invalide",
+            "invalid_session_id": "Identifiant de session invalide",
+            "no_participants": "Au moins un participant est nécessaire",
+            "duplicate_participant": "Un participant est mentionné plusieurs fois",
+            "quest_unavailable": "Cette quête n'est pas disponible",
+            "participants_reactions_mismatch": "La liste des participants doit correspondre exactement aux joueurs ayant réagi à la quête",
+            "players_not_registered": "Ces joueurs ne sont pas inscrits : {mentions}",
+            "too_few_participants": "Il n'y a pas assez de participants pour cette quête",
+            "too_many_participants": "Il y a trop de participants pour cette quête",
+            "no_eligible_character": "{mention} ne possède aucun personnage ayant le niveau minimum requis ({level})",
+            "slot_unavailable": "Ce créneau de disponibilité n'est plus disponible",
+            "reservation_conflict": "Ce créneau ou cette quête possède déjà une réservation",
+            "session_unavailable": "Cette session n'existe pas ou n'est plus disponible",
+            "session_not_cancellable": "Cette session ne peut plus être annulée",
+            "general_channel_not_configured": "Le salon des annonces générales n'est pas configuré",
+            "passive_forum_not_configured": "Le forum des quêtes passives n'est pas configuré",
+            "passive_post_not_found": "Le post Discord de la quête passive \"{title}\" est introuvable",
+            "session_not_completable": "Cette session ne peut pas être terminée",
+            "invalid_deaths": "Format des décès invalide",
+            "invalid_death_format": "Entrée de décès invalide : \"{entry}\". Format attendu : @Joueur: Personnage",
+            "death_player_not_participant": "{mention} ne participe pas à cette session",
+            "death_character_not_owned": "{mention} ne possède pas de personnage nommé \"{character}\"",
+            "death_character_ambiguous": "{mention} possède plusieurs personnages nommés \"{character}\"",
+            "death_character_duplicate": "Le personnage \"{character}\" est indiqué plusieurs fois"
+        },
+        "warnings": {
+            "quest_tag_update": "Le tag Discord de la quête n'a pas pu être mis à jour",
+            "cancelled_quest_post_update": "Le post Discord de la quête n'a pas pu être mis à jour après son annulation",
+            "passive_player_not_registered": "{mention} est inscrit à une quête passive mais ne possède pas de compte joueur",
+            "passive_post_update": "Le post Discord de la quête passive \"{title}\" n'a pas pu être mis à jour",
+            "passive_progress_publish": "La progression de la quête passive \"{title}\" n'a pas pu être publiée",
+            "passive_reactions_clear": "Les réactions du post de la quête passive \"{title}\" n'ont pas pu être supprimées",
+            "passive_invalidation_dm": "Le message privé destiné à {mention} n'a pas pu être envoyé",
+            "xp_recap_publish": "Le récapitulatif des XP de la session n'a pas pu être publié",
+            "session_announcement_publish": "L'annonce de fin de session n'a pas pu être publiée"
+        }
     }
 }

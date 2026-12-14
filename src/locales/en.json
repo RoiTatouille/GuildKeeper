@@ -262,5 +262,77 @@
             "modifier": "Modifier: {modifier}",
             "total": "**Total: {total}**"
         }
+    },
+    "session": {
+        "fields": {
+            "slot": "Slot: <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "date": "Date: <t:{startsAt}:F> → <t:{endsAt}:t>",
+            "game_master": "GM: {mention}",
+            "participants": "Participants: {participants}"
+        },
+        "propose": {
+            "title": "**#{id} - Session reserved: {questTitle}**",
+            "level_warning": "**Warning: characters below the required level**",
+            "character_level": "{name} (level {level})",
+            "player_warning": "{mention}: {characters}"
+        },
+        "list": {
+            "empty": "No reserved sessions",
+            "title": "**#{id} - {questTitle}**",
+            "heading": "**Reserved sessions:**"
+        },
+        "cancel": {
+            "success": "Session #{id} cancelled: {questTitle}"
+        },
+        "edit": {
+            "member_not_found": "Member not found",
+            "success": "The adventurers for session #{id} are now: {participants}"
+        },
+        "complete": {
+            "title": "**Session #{id} completed: {questTitle}**",
+            "xp": "XP awarded: **{amount} XP** per participant",
+            "participants": "Participants rewarded: **{count}**",
+            "deaths": "Deaths recorded: **{count}**",
+            "warnings": "**Warnings:**"
+        },
+        "errors": {
+            "participants_required": "You must mention at least one participant and nothing else",
+            "invalid_quest_id": "Invalid quest ID",
+            "invalid_slot_id": "Invalid availability slot ID",
+            "invalid_session_id": "Invalid session ID",
+            "no_participants": "At least one participant is required",
+            "duplicate_participant": "A participant is listed more than once",
+            "quest_unavailable": "This quest is not available",
+            "participants_reactions_mismatch": "The participant list must exactly match the players who reacted to the quest",
+            "players_not_registered": "These players are not registered: {mentions}",
+            "too_few_participants": "There are not enough participants for this quest",
+            "too_many_participants": "There are too many participants for this quest",
+            "no_eligible_character": "{mention} has no character meeting the minimum level requirement ({level})",
+            "slot_unavailable": "This availability slot is no longer available",
+            "reservation_conflict": "This slot or quest already has a reservation",
+            "session_unavailable": "This session does not exist or is no longer available",
+            "session_not_cancellable": "This session can no longer be cancelled",
+            "general_channel_not_configured": "The general announcements channel is not configured",
+            "passive_forum_not_configured": "The passive quest forum is not configured",
+            "passive_post_not_found": "The Discord post for passive quest \"{title}\" could not be found",
+            "session_not_completable": "This session cannot be completed",
+            "invalid_deaths": "Invalid deaths input",
+            "invalid_death_format": "Invalid death entry: \"{entry}\". Expected format: @Player: Character",
+            "death_player_not_participant": "{mention} is not a participant in this session",
+            "death_character_not_owned": "{mention} does not own a character named \"{character}\"",
+            "death_character_ambiguous": "{mention} has multiple characters named \"{character}\"",
+            "death_character_duplicate": "Character \"{character}\" is listed more than once"
+        },
+        "warnings": {
+            "quest_tag_update": "The quest Discord tag could not be updated",
+            "cancelled_quest_post_update": "The quest Discord post could not be updated after cancellation",
+            "passive_player_not_registered": "{mention} is subscribed to a passive quest but is not registered",
+            "passive_post_update": "The Discord post for passive quest \"{title}\" could not be updated",
+            "passive_progress_publish": "The progress update for passive quest \"{title}\" could not be published",
+            "passive_reactions_clear": "The reactions on passive quest \"{title}\" could not be cleared",
+            "passive_invalidation_dm": "The private notification could not be sent to {mention}",
+            "xp_recap_publish": "The session XP recap could not be published",
+            "session_announcement_publish": "The session completion announcement could not be published"
+        }
     }
 }
