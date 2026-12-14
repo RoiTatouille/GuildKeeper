@@ -333,5 +333,36 @@
             "xp_recap_publish": "Le récapitulatif des XP de la session n'a pas pu être publié",
             "session_announcement_publish": "L'annonce de fin de session n'a pas pu être publiée"
         }
+    },
+    "discordQuestPublisher": {
+        "passive_progress": {
+            "contributors": "{contributors} ont fait progresser cette quête",
+            "objective": "Progression : **{current} / {target}**",
+            "repeatable": "Contributions : **{current}**",
+            "completed": "**Objectif atteint !**",
+            "guild_masters": "{mentions} la quête est terminée !"
+        },
+        "session_recap": {
+            "title": "**Mission terminée : {questTitle}**",
+            "reward": "Récompense : **{amount} XP** par aventurier",
+            "participants": "Participants : {participants}"
+        },
+        "session_announcement": {
+            "return": "Les aventuriers de la quête **{questTitle}** sont de retour parmi nous : {participants}",
+            "death": "Le personnage **{character}**, appartenant à **{player}**, est mort au cours de la quête **{questTitle}**"
+        },
+        "passive_invalidation_dm": "Puanteur que tu es ! Tu as voulu m'arnaquer ?\n\nTu es inscrit à trop de quêtes passives !\n\nJ'ai bien vu que tu ne possédais que {characterCount} personnage(s), et qu'il y en a {activeCharacterCount} dans une quête active !\n\nDONC {availableCharacterCount} personnage(s) disponible(s) pour les quêtes passives alors que tu es abonné à {subscriptionCount} quête(s) passive(s) !!!",
+        "errors": {
+            "client_not_initialized": "Le client Discord n'est pas initialisé",
+            "invalid_forum": "Le salon configuré n'est pas un forum",
+            "quest_post_not_found": "Le post Discord de cette quête est introuvable",
+            "passive_post_not_found": "Le message initial de cette quête est introuvable",
+            "missing_available_tag": "Le tag Disponible est absent du forum",
+            "missing_passive_tag": "Le tag {tag} est absent du forum",
+            "missing_cancelled_tag": "Le tag Annulée est absent",
+            "missing_target_tag": "Le tag {tag} est absent du forum",
+            "missing_previous_tag": "Le tag {tag} est absent du forum",
+            "invalid_general_channel": "Le salon général configuré est introuvable ou invalide"
+        }
     }
 }

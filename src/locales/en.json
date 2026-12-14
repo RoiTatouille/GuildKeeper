@@ -334,5 +334,36 @@
             "xp_recap_publish": "The session XP recap could not be published",
             "session_announcement_publish": "The session completion announcement could not be published"
         }
+    },
+    "discordQuestPublisher": {
+        "passive_progress": {
+            "contributors": "{contributors} contributed to this quest",
+            "objective": "Progress: **{current} / {target}**",
+            "repeatable": "Contributions: **{current}**",
+            "completed": "**Objective completed!**",
+            "guild_masters": "{mentions} the quest has been completed!"
+        },
+        "session_recap": {
+            "title": "**Mission completed: {questTitle}**",
+            "reward": "Reward: **{amount} XP** per adventurer",
+            "participants": "Participants: {participants}"
+        },
+        "session_announcement": {
+            "return": "The adventurers from quest **{questTitle}** have returned: {participants}",
+            "death": "The character **{character}**, belonging to **{player}**, died during quest **{questTitle}**"
+        },
+        "passive_invalidation_dm": "You stinky little cheater! Trying to trick me?\n\nYou are subscribed to too many passive quests!\n\nI checked: you only have {characterCount} character(s), and {activeCharacterCount} of them are on an active quest!\n\nTHAT MEANS YOU HAVE {availableCharacterCount} CHARACTER(S) AVAILABLE FOR PASSIVE QUESTS, BUT YOU ARE SUBSCRIBED TO {subscriptionCount} PASSIVE QUEST(S)!!!",
+        "errors": {
+            "client_not_initialized": "The Discord client has not been initialized",
+            "invalid_forum": "The configured channel is not a forum",
+            "quest_post_not_found": "The Discord post for this quest could not be found",
+            "passive_post_not_found": "The initial message for this quest could not be found",
+            "missing_available_tag": "The Available tag is missing from the forum",
+            "missing_passive_tag": "The {tag} tag is missing from the forum",
+            "missing_cancelled_tag": "The Cancelled tag is missing",
+            "missing_target_tag": "The {tag} tag is missing from the forum",
+            "missing_previous_tag": "The {tag} tag is missing from the forum",
+            "invalid_general_channel": "The configured general channel could not be found or is invalid"
+        }
     }
 }

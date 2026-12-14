@@ -1,3 +1,4 @@
+import { t } from '../utils/translate.js';
 import { ChannelType } from 'discord.js';
 import {
     formatQuestContent,
@@ -10,13 +11,17 @@ export function setDiscordClient(discordClient) {
     client = discordClient;
 }
 
+function throwPublisherError(key, variables = {}) {
+    throw new Error(t(key, variables));
+}
+
 function buildQuestContent(quest) {
     return formatQuestContent(quest);
 }
 
 async function fetchGuildChannel(discordGuildId, channelId, channelType, errorMessage) {
     if (!client) {
-        throw new Error(`Le client Discord n'est pas initialisé`);
+        throwPublisherError('discordQuestPublisher.errors.client_not_initialized')
     }
 
     const channel = await client.channels.fetch(channelId);
@@ -37,13 +42,13 @@ async function fetchQuestThread(discordGuildId, channelId, threadId) {
         discordGuildId,
         channelId,
         ChannelType.GuildForum,
-        `Le salon configuré n'est pas un forum`
+        t('discordQuestPublisher.errors.invalid_forum')
     );
 
     const thread = await channel.threads.fetch(threadId);
 
     if (!thread) {
-        throw new Error('Le post Discord de cette quête est introuvable');
+        throwPublisherError('discordQuestPublisher.errors.quest_post_not_found')
     }
 
     return thread;
@@ -70,7 +75,7 @@ export async function publishQuest(discordGuildId, channelId, quest) {
         discordGuildId,
         channelId,
         ChannelType.GuildForum,
-        `Le salon configuré n'est pas un forum`
+        t('discordQuestPublisher.errors.invalid_forum')
     );
 
     const availableTag = channel.availableTags.find(
@@ -78,7 +83,7 @@ export async function publishQuest(discordGuildId, channelId, quest) {
     );
 
     if (!availableTag) {
-        throw new Error('Le tag Disponible est absent du forum');
+        throwPublisherError('discordQuestPublisher.errors.missing_available_tag')
     }
 
     const thread = await channel.threads.create({
@@ -97,7 +102,7 @@ export async function publishPassiveQuest(discordGuildId, channelId, quest) {
         discordGuildId,
         channelId,
         ChannelType.GuildForum,
-        `Le salon configuré n'est pas un forum`
+        t('discordQuestPublisher.errors.invalid_forum')
     );
 
     const tagName = quest.type === 'REPEATABLE'
@@ -109,7 +114,10 @@ export async function publishPassiveQuest(discordGuildId, channelId, quest) {
     );
 
     if (!tag) {
-        throw new Error(`Le tag ${tagName} est absent du forum`);
+        throwPublisherError(
+            'discordQuestPublisher.errors.missing_passive_tag',
+            { tag: tagName }
+        );
     }
 
     const thread = await channel.threads.create({
@@ -143,7 +151,10 @@ export async function updatePassiveQuestPost(
     );
 
     if (!tag) {
-        throw new Error(`Le tag ${tagName} est absent du forum`);
+        throwPublisherError(
+            'discordQuestPublisher.errors.missing_passive_tag',
+            { tag: tagName }
+        );
     }
 
     await thread.setName(`[#${quest.id}] ${quest.title}`);
@@ -186,13 +197,24 @@ export async function publishPassiveQuestProgress(
     );
 
     const content = [
-        `${mentions.join(', ')} ont fait progresser cette quête`,
+        t('discordQuestPublisher.passive_progress.contributors', {
+            contributors: mentions.join(', ')
+        }),
         quest.type === 'OBJECTIVE'
-            ? `Progression : **${quest.currentQuantity} / ${quest.targetQuantity}**`
-            : `Contributions : **${quest.currentQuantity}**`,
-        quest.status === 'CLOSED' ? '**Objectif atteint !**' : null,
+            ? t('discordQuestPublisher.passive_progress.objective', {
+                current: quest.currentQuantity,
+                target: quest.targetQuantity
+            })
+            : t('discordQuestPublisher.passive_progress.repeatable', {
+                current: quest.currentQuantity
+            }),
+        quest.status === 'CLOSED'
+            ? t('discordQuestPublisher.passive_progress.completed')
+            : null,
         guildMasterMentions.length > 0
-            ? `${guildMasterMentions.join(', ')} fin de la quête !`
+            ? t('discordQuestPublisher.passive_progress.guild_masters', {
+                mentions: guildMasterMentions.join(', ')
+            })
             : null
     ].filter(Boolean).join('\n\n');
 
@@ -223,7 +245,7 @@ export async function clearPassiveQuestReactions(
     const starterMessage = await thread.fetchStarterMessage();
 
     if (!starterMessage) {
-        throw new Error('Le message initial de cette quête est introuvable');
+        throwPublisherError('discordQuestPublisher.errors.passive_post_not_found')
     }
 
     await starterMessage.reactions.removeAll();
@@ -259,9 +281,15 @@ export async function publishSessionRecap(discordGuildId, session) {
     );
 
     const content = [
-        `**Mission terminée : ${session.questTitle}**`,
-        `Récompense : **${session.xpAmount} XP** par aventurier`,
-        `Participants : ${participantIds.map(id => `<@${id}>`).join(', ')}`
+        t('discordQuestPublisher.session_recap.title', {
+            questTitle: session.questTitle
+        }),
+        t('discordQuestPublisher.session_recap.reward', {
+            amount: session.xpAmount
+        }),
+        t('discordQuestPublisher.session_recap.participants', {
+            participants: participantIds.map(id => `<@${id}>`).join(', ')
+        })
     ].join('\n\n');
 
     await thread.send({
@@ -277,7 +305,7 @@ export async function publishSessionAnnouncement(discordGuildId, session, deaths
         discordGuildId,
         session.generalChannelId,
         ChannelType.GuildText,
-        'Le salon général configuré est introuvable ou invalide'
+        t('discordQuestPublisher.errors.invalid_general_channel')
     );
 
     const participants = await fetchParticipantNames(
@@ -289,14 +317,21 @@ export async function publishSessionAnnouncement(discordGuildId, session, deaths
     let allowedMentions = { parse: [] };
 
     if (deaths.length === 0) {
-        content = `Les aventuriers de la quête **${session.questTitle}** sont de retour parmi nous : ${participants.map(participant => participant.displayName).join(', ')}`;
+        content = t('discordQuestPublisher.session_announcement.return', {
+            questTitle: session.questTitle,
+            participants: participants.map(participant => participant.displayName).join(', ')
+        });
     } else {
         const announcements = deaths.map(death => {
             const participant = participants.find(
                 participant => participant.playerId === death.playerId
             );
 
-            return `Le personnage **${death.characterName}**, appartenant à **${participant.displayName}**, est mort au cours de la quête **${session.questTitle}**`;
+            return t('discordQuestPublisher.session_announcement.death', {
+                character: death.characterName,
+                player: participant.displayName,
+                questTitle: session.questTitle
+            });
         });
 
         content = `@everyone\n${announcements.join('\n')}`;
@@ -311,7 +346,7 @@ export async function publishSessionAnnouncement(discordGuildId, session, deaths
 
 export async function updateQuestPost(discordGuildId, channelId, threadId, quest) {
     if (!client) {
-        throw new Error(`Le client Discord n'est pas initialisé`);
+        throwPublisherError('discordQuestPublisher.errors.client_not_initialized')
     }
 
     const thread = await fetchQuestThread(
@@ -325,7 +360,7 @@ export async function updateQuestPost(discordGuildId, channelId, threadId, quest
     const starterMessage = await thread.fetchStarterMessage();
 
     if (!starterMessage) {
-        throw new Error('Le message initial de cette quête est introuvable');
+        throwPublisherError('discordQuestPublisher.errors.quest_post_not_found');
     }
 
     await starterMessage.edit({
@@ -339,7 +374,7 @@ export async function cancelQuestPost(discordGuildId, channelId, threadId) {
         discordGuildId,
         channelId,
         ChannelType.GuildForum,
-        `Le salon configuré n'est pas un forum`
+        t('discordQuestPublisher.errors.invalid_forum')
     );
 
     const cancelledTag = channel.availableTags.find(
@@ -347,13 +382,13 @@ export async function cancelQuestPost(discordGuildId, channelId, threadId) {
     );
 
     if (!cancelledTag) {
-        throw new Error('Le tag Annulée est absent');
+       throwPublisherError('discordQuestPublisher.errors.missing_cancelled_tag')
     }
 
     const thread = await channel.threads.fetch(threadId);
 
     if (!thread) {
-        throw new Error('Le post Discord est introuvable');
+        throwPublisherError('discordQuestPublisher.errors.quest_post_not_found');
     }
 
     await thread.setAppliedTags([cancelledTag.id]);
@@ -371,7 +406,7 @@ export async function deleteQuestPost(channelId, threadId) {
 
 export async function getQuestReactionUserIds(discordGuildId, channelId, threadId) {
     if (!client) {
-        throw new Error(`Le client Discord n'est pas initialisé`);
+        throwPublisherError('discordQuestPublisher.errors.client_not_initialized')
     }
 
     const thread = await fetchQuestThread(
@@ -386,7 +421,7 @@ export async function getQuestReactionUserIds(discordGuildId, channelId, threadI
     });
 
     if (!message) {
-        throw new Error('Le message initial de cette quête est introuvable');
+        throwPublisherError('discordQuestPublisher.errors.quest_post_not_found');
     }
 
     const reaction = message.reactions.cache.find(
@@ -411,7 +446,7 @@ async function updateQuestStatus(discordGuildId, channelId, threadId, {
         discordGuildId,
         channelId,
         ChannelType.GuildForum,
-        `Le salon configuré n'est pas un forum`
+        t('discordQuestPublisher.errors.invalid_forum')
     );
 
     const targetTag = channel.availableTags.find(
@@ -419,7 +454,10 @@ async function updateQuestStatus(discordGuildId, channelId, threadId, {
     );
 
     if (!targetTag) {
-        throw new Error(`Le tag ${targetTagName} est absent du forum`);
+        throwPublisherError(
+            'discordQuestPublisher.errors.missing_target_tag',
+            { tag: targetTagName }
+        );
     }
 
     const previousTag = channel.availableTags.find(
@@ -427,13 +465,16 @@ async function updateQuestStatus(discordGuildId, channelId, threadId, {
     );
 
     if (!previousTag) {
-        throw new Error(`Le tag ${previousTagName} est absent du forum`);
+        throwPublisherError(
+            'discordQuestPublisher.errors.missing_previous_tag',
+            { tag: previousTagName }
+        );
     }
 
     const thread = await channel.threads.fetch(threadId);
 
     if (!thread) {
-        throw new Error('Le post Discord de cette quête est introuvable');
+        throwPublisherError('discordQuestPublisher.errors.quest_post_not_found')
     }
 
     if (unarchive && thread.archived) {
@@ -475,17 +516,17 @@ export async function markQuestAvailable(discordGuildId, channelId, threadId) {
 
 export async function sendPassiveQuestInvalidationDM(player) {
     if (!client) {
-        throw new Error(`Le client Discord n'est pas initialisé`);
+        throwPublisherError('discordQuestPublisher.errors.client_not_initialized')
     }
 
     const user = await client.users.fetch(player.discordUserId);
 
     await user.send(
-        `Puanteur que tu es ! Tu as voulu m'arnaquer ?\n\n` +
-        `Tu es inscrit à trop de quête passive !\n\n` +
-        `J'ai bien vu que tu ne possédais que ${player.characterCount} personnage(s), ` +
-        `et qu'il y en a ${player.activeCharacterCount} dans une quête active !\n\n` +
-        `DONC ${player.availableCharacterCount} personnage(s) disponible(s) pour les quêtes passives ` +
-        `alors que tu es abonné à ${player.subscriptionCount} quête(s) passive(s) !!!`
+        t('discordQuestPublisher.passive_invalidation_dm', {
+            characterCount: player.characterCount,
+            activeCharacterCount: player.activeCharacterCount,
+            availableCharacterCount: player.availableCharacterCount,
+            subscriptionCount: player.subscriptionCount
+        })
     );
 }
