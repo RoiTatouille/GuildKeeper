@@ -365,5 +365,88 @@
             "missing_previous_tag": "The {tag} tag is missing from the forum",
             "invalid_general_channel": "The configured general channel could not be found or is invalid"
         }
+    },
+    "help": {
+        "buttons": {
+            "home": "Home"
+        },
+        "categories": {
+            "players": "Players",
+            "characters": "Characters",
+            "availability": "Availability",
+            "quests": "Quests",
+            "sessions": "Sessions",
+            "administration": "GM Administration",
+            "information": "Information"
+        },
+        "pages": {
+            "home": {
+                "intro": "Need some information? You are in the right place!",
+                "description": "I am the steward of this guild. Records, quests, members and guild activities: I make sure everything is in order.",
+                "assistance": "Below you will find the various records available to you. Browse them at your convenience, and do not hesitate to ask me if you need assistance.",
+                "question": "**What would you like to consult?**"
+            },
+            "players": {
+                "stats": "`/player stats` - Display a player's statistics"
+            },
+            "characters": {
+                "add": "`/character add` - Add a character",
+                "list": "`/character list` - Display characters",
+                "edit": "`/character edit` - Edit a character",
+                "delete": "`/character delete` - Delete a character"
+            },
+            "availability": {
+                "list": "`/availability list` - Display available time slots",
+                "add": "`/availability add` - Add one or more time slots (GM only)",
+                "edit": "`/availability edit` - Edit a time slot (GM only)",
+                "remove": "`/availability remove` - Disable a time slot (GM only)",
+                "examples": "Availability format examples:"
+            },
+            "quests": {
+                "active_title": "Active quests",
+                "passive_title": "Passive quests",
+                "active": {
+                    "list": "`/quest list` - Display active quests",
+                    "create": "`/quest create` - Create an active quest (GM only)",
+                    "edit": "`/quest edit` - Edit an active quest (GM only)",
+                    "cancel": "`/quest cancel` - Cancel an active quest (GM only)",
+                    "clean": "`/quest clean` - Clean up old posts (GM only)"
+                },
+                "passive": {
+                    "create": "`/passivequest create` - Create a passive quest (GM only)",
+                    "edit": "`/passivequest edit` - Edit a passive quest (GM only)",
+                    "progress": "`/passivequest progress` - Change its progress (GM only)",
+                    "delete": "`/passivequest delete` - Delete a passive quest (GM only)"
+                }
+            },
+            "sessions": {
+                "propose": "`/session propose` - Book a time slot for a quest",
+                "list": "`/session list` - Display booked sessions",
+                "cancel": "`/session cancel` - Cancel a booked session",
+                "edit": "`/session edit` - Edit participants (GM only)",
+                "complete": "`/session complete` - Complete a session and award XP (GM only)"
+            },
+            "administration": {
+                "configuration_title": "Configuration",
+                "configuration": {
+                    "quest_channel": "`/config quest_channel` - Set the quest forum",
+                    "passive_quest_channel": "`/config passive_quest_channel` - Set the passive quest forum",
+                    "general_channel": "`/config general_channel` - Set the announcement channel",
+                    "max_level": "`/config max_level` - Set the maximum character level"
+                },
+                "guildmasters_title": "Guild Masters",
+                "guildmasters": {
+                    "add": "`/guildmaster add` - Add a GM",
+                    "remove": "`/guildmaster remove` - Remove a GM",
+                    "list": "`/guildmaster list` - Display GMs"
+                },
+                "restriction": "**All these commands are restricted to GMs**"
+            },
+            "information": {
+                "intendant": "`/intendant` - Check that GuildKeeper is running",
+                "register": "`/registre` - Display this help page",
+                "dice": "`/r` - Roll dice (e.g. 1d20+4 or 2d6-2)"
+            }
+        }
     }
 }

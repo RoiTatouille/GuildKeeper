@@ -6,7 +6,7 @@ import { requireGuildMaster } from '../utils/requireGuildMaster.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('passivequest')
-        .setNameLocalizations({ fr: 'quete-passive' })
+        .setNameLocalizations({ fr: 'quete_passive' })
         .setDescription('Manage passive quests')
         .setDescriptionLocalizations({ fr: 'Gérer les quêtes passives' })
 

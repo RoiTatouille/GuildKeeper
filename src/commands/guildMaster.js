@@ -76,6 +76,10 @@ export default {
         const subcommand = interaction.options.getSubcommand();
         const user = interaction.options.getUser('player');
 
+        if (['remove', 'list'].includes(subcommand)) {
+            if (!await requireGuildMaster(interaction)) return;
+        }
+
         try {
             switch (subcommand) {
                 case 'add': {

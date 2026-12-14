@@ -364,5 +364,88 @@
             "missing_previous_tag": "Le tag {tag} est absent du forum",
             "invalid_general_channel": "Le salon général configuré est introuvable ou invalide"
         }
+    },
+    "help": {
+        "buttons": {
+            "home": "Accueil"
+        },
+        "categories": {
+            "players": "Joueurs",
+            "characters": "Personnages",
+            "availability": "Disponibilités",
+            "quests": "Quêtes",
+            "sessions": "Sessions",
+            "administration": "Administration MJ",
+            "information": "Informations"
+        },
+        "pages": {
+            "home": {
+                "intro": "Besoin d'un renseignement ? Vous êtes au bon endroit !",
+                "description": "Je suis l'intendant de cette guilde. Registres, missions, membres et activités de la guilde : je veille à ce que tout soit en ordre.",
+                "assistance": "Vous trouverez ci-dessous les différents registres mis à votre disposition. Consultez-les à votre convenance, et n'hésitez pas à faire appel à moi si vous avez besoin d'assistance.",
+                "question": "**Que souhaitez-vous consulter ?**"
+            },
+            "players": {
+                "stats": "`/joueur statistiques` - Afficher les statistiques d'un joueur"
+            },
+            "characters": {
+                "add": "`/personnage ajouter` - Ajouter un personnage",
+                "list": "`/personnage liste` - Afficher les personnages",
+                "edit": "`/personnage modifier` - Modifier un personnage",
+                "delete": "`/personnage supprimer` - Supprimer un personnage"
+            },
+            "availability": {
+                "list": "`/dispo liste` - Afficher les créneaux disponibles",
+                "add": "`/dispo ajouter` - Ajouter une ou plusieurs disponibilités (MJ uniquement)",
+                "edit": "`/dispo modifier` - Modifier un créneau (MJ uniquement)",
+                "remove": "`/dispo retirer` - Désactiver un créneau (MJ uniquement)",
+                "examples": "Exemples de formats pour écrire une disponibilité :"
+            },
+            "quests": {
+                "active_title": "Quêtes actives",
+                "passive_title": "Quêtes passives",
+                "active": {
+                    "list": "`/quete liste` - Afficher les quêtes actives",
+                    "create": "`/quete creer` - Créer une quête active (MJ uniquement)",
+                    "edit": "`/quete modifier` - Modifier une quête active (MJ uniquement)",
+                    "cancel": "`/quete annuler` - Annuler une quête active (MJ uniquement)",
+                    "clean": "`/quete nettoyer` - Nettoyer les anciens posts (MJ uniquement)"
+                },
+                "passive": {
+                    "create": "`/quete_passive creer` - Créer une quête passive (MJ uniquement)",
+                    "edit": "`/quete_passive modifier` - Modifier une quête passive (MJ uniquement)",
+                    "progress": "`/quete_passive progression` - Modifier sa progression (MJ uniquement)",
+                    "delete": "`/quete_passive supprimer` - Supprimer une quête passive (MJ uniquement)"
+                }
+            },
+            "sessions": {
+                "propose": "`/session proposer` - Réserver un créneau pour une quête",
+                "list": "`/session liste` - Afficher les sessions réservées",
+                "cancel": "`/session annuler` - Annuler une session réservée",
+                "edit": "`/session modifier` - Modifier les participants (MJ uniquement)",
+                "complete": "`/session terminer` - Terminer une session et attribuer les XP (MJ uniquement)"
+            },
+            "administration": {
+                "configuration_title": "Configuration",
+                "configuration": {
+                    "quest_channel": "`/config forum_quetes` - Définir le forum des quêtes",
+                    "passive_quest_channel": "`/config forum_quetes_passives` - Définir le forum des quêtes passives",
+                    "general_channel": "`/config salon_annonces` - Définir le salon des annonces",
+                    "max_level": "`/config niveau_max` - Définir le niveau maximum des personnages"
+                },
+                "guildmasters_title": "Maîtres de guilde",
+                "guildmasters": {
+                    "add": "`/maitre_guilde ajouter` - Ajouter un MJ",
+                    "remove": "`/maitre_guilde retirer` - Retirer un MJ",
+                    "list": "`/maitre_guilde liste` - Afficher les MJ"
+                },
+                "restriction": "**Toutes ces commandes sont réservées au MJ**"
+            },
+            "information": {
+                "intendant": "`/intendant` - Vérifier que GuildKeeper fonctionne",
+                "register": "`/registre` - Afficher cette aide",
+                "dice": "`/r` - Lancer des dés (ex : 1d20+4 ou 2d6-2)"
+            }
+        }
     }
 }
