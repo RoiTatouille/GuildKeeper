@@ -78,6 +78,10 @@ export function createCharacterService(characterRepository, guildService) {
         return characterRepository.findAllByPlayerId(playerId);
     }
 
+    function listAllCharacters() {
+        return characterRepository.findAll();
+    }
+
     function deleteCharacter(playerId, characterId) {
         validatePlayerId(playerId);
         validateCharacterId(characterId);
@@ -100,6 +104,7 @@ export function createCharacterService(characterRepository, guildService) {
         editCharacter,
         getCharacterByIds,
         listCharacters,
+        listAllCharacters,
         deleteCharacter
     };
 }

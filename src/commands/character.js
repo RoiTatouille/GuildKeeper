@@ -63,7 +63,13 @@ export default {
                         .setRequired(false)
                 )
         )
-
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('listall')
+                .setNameLocalizations({ fr: 'tous' })
+                .setDescription('List all players and their characters')
+                .setDescriptionLocalizations({ fr: 'Affiche tous les joueurs et leurs personnages' })
+        )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('edit')
@@ -217,6 +223,116 @@ export default {
                         ].join('\n'),
                         ephemeral: !isPlayerRegistered
                     });
+                    break;
+                }
+
+                case 'listall': {
+                    const characters = characterService.listAllCharacters();
+
+                    if (characters.length === 0) {
+                        await interaction.reply({
+                            content: t('character.listall.empty'),
+                            ephemeral: false
+                        });
+                        break;
+                    }
+
+                    const players = new Map();
+
+                    for (const character of characters) {
+                        if (!players.has(character.discordUserId)) {
+                            players.set(character.discordUserId, []);
+                        }
+
+                        players.get(character.discordUserId).push(character);
+                    }
+
+                    const messages = [];
+                    let currentMessage = '';
+
+                    for (const [discordUserId, playerCharacters] of players) {
+                        const member = await interaction.guild.members.fetch(discordUserId).catch(() => null);
+
+                        const playerHeader = `**${t('character.listall.player', {
+                            player: member?.displayName ?? discordUserId
+                        })}**`;
+
+                        const characterLines = playerCharacters.map(character => {
+                            const details = [
+                                t('character.listall.level', {
+                                    level: character.level
+                                }),
+                                character.class
+                                    ? t('character.listall.class', {
+                                        class: character.class
+                                    })
+                                    : null,
+                                character.rank
+                                    ? t('character.listall.rank', {
+                                        rank: character.rank
+                                    })
+                                    : null
+                            ].filter(Boolean);
+
+                            return `- **${character.name}** - ${details.join(' - ')}`;
+                        });
+
+                        const playerBlock = [
+                            playerHeader,
+                            ...characterLines
+                        ].join('\n');
+
+                        if (playerBlock.length <= 2000) {
+                            const separator = currentMessage ? '\n\n' : '';
+                            const candidate = currentMessage + separator + playerBlock;
+
+                            if (candidate.length <= 2000) {
+                                currentMessage = candidate;
+                            } else {
+                                messages.push(currentMessage);
+                                currentMessage = playerBlock;
+                            }
+
+                            continue;
+                        }
+
+                        if (currentMessage) {
+                            messages.push(currentMessage);
+                            currentMessage = '';
+                        }
+
+                        let playerMessage = playerHeader;
+
+                        for (const line of characterLines) {
+                            const candidate = `${playerMessage}\n${line}`;
+
+                            if (candidate.length > 2000) {
+                                messages.push(playerMessage);
+                                playerMessage = `${playerHeader}\n${line}`;
+                            } else {
+                                playerMessage = candidate;
+                            }
+                        }
+
+                        currentMessage = playerMessage;
+                    }
+
+                    if (currentMessage) {
+                        messages.push(currentMessage);
+                    }
+
+                    await interaction.reply({
+                        content: messages.shift(),
+                        ephemeral: false
+                    });
+
+                    for (const message of messages) {
+                        await interaction.followUp({
+                            content: message,
+                            ephemeral: false
+                        });
+                    }
+
                     break;
                 }
 

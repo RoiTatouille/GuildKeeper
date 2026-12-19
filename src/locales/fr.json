@@ -104,6 +104,13 @@
             "rank": "Rang {rank}",
             "count": "{count} personnage(s)"
         },
+        "listall": {
+            "empty": "Aucun personnage n'a encore été enregistré",
+            "player": "{player}",
+            "level": "Niveau {level}",
+            "class": "Classe : {class}",
+            "rank": "Rang : {rank}"
+        },
         "edit": {
             "missing_changes": "Tu dois fournir un nouveau nom, niveau, classe ou rang",
             "success": "Personnage modifié : **{name}**, niveau {level}"

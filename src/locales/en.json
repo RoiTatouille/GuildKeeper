@@ -105,6 +105,13 @@
             "rank": "Rank {rank}",
             "count": "{count} characters"
         },
+        "listall": {
+            "empty": "No characters have been registered yet",
+            "player": "{player}",
+            "level": "Level {level}",
+            "class": "Class: {class}",
+            "rank": "Rank: {rank}"
+        },
         "edit": {
             "missing_changes": "You must provide a new name, level, class or rank",
             "success": "Character modified: **{name}**, level {level}"
