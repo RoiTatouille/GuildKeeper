@@ -95,3 +95,20 @@ export function deleteById(playerId, characterId) {
 
     return result.changes > 0;
 }
+
+export function findAll() {
+    return db.prepare(`
+        SELECT
+            players.discord_user_id AS discordUserId,
+            characters.id,
+            characters.name,
+            characters.level,
+            characters.class,
+            characters.rank
+        FROM players
+        INNER JOIN characters ON characters.player_id = players.id
+        ORDER BY
+            players.discord_user_id,
+            characters.name COLLATE NOCASE
+    `).all();
+}
