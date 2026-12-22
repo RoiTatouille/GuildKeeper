@@ -145,7 +145,7 @@ export function createQuestService(
             throw new Error('quest.errors.not_found');
         }
 
-        if (quest.status !== 'OPEN') {
+        if (!['OPEN', 'RESERVED'].includes(quest.status)) {
             throw new Error('quest.errors.not_open');
         }
 
