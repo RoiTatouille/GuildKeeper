@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 
+import { requireGuildMaster } from '../utils/requireGuildMaster.js';
 import { guildMasterService } from '../container.js';
 import { t } from '../utils/translate.js';
 
