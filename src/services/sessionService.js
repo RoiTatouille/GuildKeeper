@@ -142,39 +142,6 @@ export function createSessionService(
             throwSessionError('session.errors.quest_unavailable');
         }
 
-        const reactionUserIds = await questPublisher.getQuestReactionUserIds(
-            discordGuildId,
-            quest.activeQuestsChannelId,
-            quest.discordMessageId
-        );
-
-        const suppliedIds = new Set(participantIds);
-        const reactedIds = new Set(reactionUserIds);
-
-        const missingReactions = participantIds.filter(
-            id => !reactedIds.has(id)
-        );
-
-        const missingParticipants = reactionUserIds.filter(
-            id => !suppliedIds.has(id)
-        );
-
-        //DEBUG
-        console.log('Quête :', {
-            id: questId,
-            discordMessageId: quest.discordMessageId,
-            channelId: quest.activeQuestsChannelId
-        });
-
-        console.log('Participants fournis :', participantIds);
-        console.log('Réactions récupérées :', reactionUserIds);
-        console.log('Réactions manquantes :', missingReactions);
-        console.log('Participants supplémentaires :', missingParticipants);
-
-        if (missingReactions.length > 0 || missingParticipants.length > 0) {
-            throwSessionError('session.errors.participants_reactions_mismatch');
-        }
-
         const participants = sessionRepository.findPlayersByDiscordUserIds(
             discordGuildId,
             participantIds
