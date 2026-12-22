@@ -104,7 +104,9 @@ function buildPages() {
         information: [
             `**${t('help.categories.information')}**`,
             '',
-            t('help.pages.information.intendant'),
+            t('help.pages.information.intendant_hello'),
+            t('help.pages.information.intendant_psychotherapy'),
+            '',
             t('help.pages.information.register'),
             t('help.pages.information.dice')
         ].join('\n')
