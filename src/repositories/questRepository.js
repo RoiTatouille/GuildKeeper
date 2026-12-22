@@ -149,7 +149,7 @@ export function update(
               FROM guilds
               WHERE discord_guild_id = ?
           )
-          AND status = 'OPEN'
+          AND status IN ('OPEN', 'RESERVED')
     `).run(
         title,
         description,
