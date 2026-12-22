@@ -449,9 +449,10 @@
                 "restriction": "**Toutes ces commandes sont réservées au MJ**"
             },
             "information": {
-                "intendant": "`/intendant` - Vérifier que GuildKeeper fonctionne",
                 "register": "`/registre` - Afficher cette aide",
-                "dice": "`/r` - Lancer des dés (ex : 1d20+4 ou 2d6-2)"
+                "dice": "`/r` - Lancer des dés (ex : 1d20+4 ou 2d6-2)",
+                "intendant_hello": "`/intendant bonjour` - Saluer Bertrand Bell, votre intendant de guilde",
+                "intendant_psychotherapy": "`/intendant psychotherapie` - Demander une séance de psychothérapie aléatoire auprès de Bertrand Bell"
             }
         }
     }

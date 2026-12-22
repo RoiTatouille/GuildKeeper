@@ -450,9 +450,10 @@
                 "restriction": "**All these commands are restricted to GMs**"
             },
             "information": {
-                "intendant": "`/intendant` - Check that GuildKeeper is running",
                 "register": "`/registre` - Display this help page",
-                "dice": "`/r` - Roll dice (e.g. 1d20+4 or 2d6-2)"
+                "dice": "`/r` - Roll dice (e.g. 1d20+4 or 2d6-2)",
+                "intendant_hello": "`/intendant hello` - Greet Bertrand Bell, your guild steward",
+                "intendant_psychotherapy": "`/intendant psychotherapie` - Request a random psychotherapy session with Bertrand Bell"
             }
         }
     }
